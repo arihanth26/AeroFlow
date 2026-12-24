@@ -9,5 +9,16 @@ nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null || tr
 if [[ " $* " == *" recovery "* || $# -eq 0 ]]; then
   export AEROFLOW_WORKERS="$SLURM_CPUS_PER_TASK"
 fi
+# Settle the GPU job first: cancel it if it never started, or wait if it is running.
+if [[ "${AF_GPU_JOB:-none}" =~ ^[0-9]+$ ]]; then
+  while :; do
+    st=$(squeue -h -j "$AF_GPU_JOB" -o %T 2>/dev/null || true)
+    case "$st" in
+      PENDING) echo "GPU job never started, using CPU"; scancel --state=PENDING "$AF_GPU_JOB"; sleep 10;;
+      "") break;;
+      *) sleep 30;;
+    esac
+  done
+fi
 if [ $# -gt 0 ]; then set -- --stages "$@"; fi
 python -m aeroflow run --config "${AF_CONFIG:-configs/full.yaml}" "$@"
