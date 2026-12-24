@@ -185,6 +185,32 @@ def context():
         "status": "All results below come from finished runs." if r and RES["forecast"] else
                   "**This is a working draft.** The held-out evaluation is still running, so forecasting scores and the eleven-policy "
                   "comparison are marked as pending. The data, network, queueing and single-scenario results are final for this version."}
+    if r and RES["forecast"]:
+        P, f = r["policies"], RES["forecast"]
+        o, a1, orc = P["milp_historical"], P["arrivals_first"], P["milp_oracle"]
+
+        def base(p):          # cost change when circling is charged like any other minute
+            return p["delay_min"]["vs_original"] + 240 * p["cancelled"]["vs_original"]
+        even = 1 + (base(a1) - base(o)) / (o["airborne_wait_min"]["vs_original"] - a1["airborne_wait_min"]["vs_original"])
+        g = {h: f[h]["delay"]["paired"]["gnn minus gnn_no_edges"] for h in HZ}
+        d = {h: f[h]["delay"]["scores"] for h in HZ}
+        ctx |= {
+            "o_delay": n(P["original_fcfs"]["excess_delay_min"]["mean"] / 60), "m_delay": n(o["excess_delay_min"]["mean"] / 60),
+            "m_cut": n(-100 * o["excess_delay_min"]["vs_original"] / P["original_fcfs"]["excess_delay_min"]["mean"]),
+            "m_canc": n(o["cancelled"]["mean"]), "m_cost": n(-o["cost_min"]["vs_original"]),
+            "m_pct": n(-100 * o["cost_min"]["vs_original"] / P["original_fcfs"]["cost_min"]["mean"], 1),
+            "a_cost": n(-a1["cost_min"]["vs_original"]),
+            "a_pct": n(-100 * a1["cost_min"]["vs_original"] / P["original_fcfs"]["cost_min"]["mean"], 1),
+            "a_delay": n(a1["delay_min"]["vs_original"] / 60), "even": n(even, 1),
+            "voi": n(o["cost_min"]["mean"] - orc["cost_min"]["mean"]), "s_cost": n(-P["milp_stochastic"]["cost_min"]["vs_original"]),
+            "c_cost": n(-P["milp_cvar"]["cost_min"]["vs_original"]), "c_canc": n(P["milp_cvar"]["cancelled"]["mean"]),
+            "nf_cost": n(-P["milp_no_forecast"]["cost_min"]["vs_original"]),
+            "p95a": n(-o["p95_wait"]["vs_original"], 1), "p95lo": n(-o["p95_wait"]["ci95"][1], 1),
+            "p95hi": n(-o["p95_wait"]["ci95"][0], 1), "p95o": n(P["original_fcfs"]["p95_wait"]["mean"], 1),
+            "gnn1": n(d["2"]["gnn"]["mae"], 2), "hist1": n(d["2"]["historical"]["mae"], 2),
+            "edge_lo": n(-g["1"]["diff"], 2), "edge_hi": n(-g["6"]["diff"], 2),
+            "edge_pct": n(-100 * g["6"]["diff"] / d["6"]["gnn_no_edges"]["mae"], 1), "eps": r["episodes"],
+            "reps": r["shared_replications"]}
     return ctx
 
 

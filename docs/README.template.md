@@ -11,10 +11,14 @@ A single disruption can ripple across an entire aviation network. AeroFlow uses 
 
 {{status}}
 
-## What it found so far
+## What it found
 
 - **Lateness is inherited.** An aircraft that lands 60 to 120 minutes late leaves {{prop60}} minutes late on its next flight, on average.
-- **Optimization can help a lot.** In a simulated 60% capacity cut at Atlanta, extra delay fell from {{atl_x0}} to {{atl_x1}} hours and the longest runway queue from {{atl_q0}} to {{atl_q1}} aircraft. The price was {{atl_c}} cancelled flights.
+- **Network information improves forecasts, slightly but consistently.** A graph network beats the same model without its edges at every horizon, by {{edge_lo}} to {{edge_hi}} minutes of average error.
+- **Optimization cuts delay sharply.** Across {{eps}} held-out disruptions it removed {{m_cut}}% of the extra delay, at the price of {{m_canc}} cancelled flights on average.
+- **A simple rule still scored better on total cost.** Landing aircraft before takeoffs, at every airport, cut cost by {{a_pct}}% against {{m_pct}}% for the optimizer. This depends on the assumed price of circling: below about {{even}} ground minutes per minute, the optimizer wins.
+- **Planning for uncertainty did not help here.** Scenario and risk-averse versions did no better than planning for the average disruption.
+- **One example.** In a simulated 60% capacity cut at Atlanta, extra delay fell from {{atl_x0}} to {{atl_x1}} hours and the longest runway queue from {{atl_q0}} to {{atl_q1}} aircraft. The price was {{atl_c}} cancelled flights.
 - **It can also backfire.** When Denver closed for only 90 minutes, the optimizer planned for a longer closure, cancelled {{den_c}} flights and cost more than doing nothing.
 
 ## Four scenarios

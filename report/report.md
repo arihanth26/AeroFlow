@@ -4,10 +4,10 @@ geometry: margin=1in
 fontsize: 11pt
 colorlinks: true
 abstract: |
-  When a large airport loses runway capacity, queues form there and delay travels onward with the aircraft. AeroFlow studies how to respond. It turns 13.9 million United States flight records from 2023 and 2024 into airport congestion forecasts, a discrete-event simulation of 50 capacity-limited airports, and an integer program that holds, moves or cancels flights. In a simulated four-hour capacity cut at Atlanta, the optimized plan reduced extra arrival delay from 1,473 to 664 hours and the longest runway queue from 179 to 54 aircraft, at the price of 157 cancellations. It is not always the right tool: in a 90-minute closure at Denver it cost more than doing nothing, because it planned for a longer closure and cancelled 348 flights that could not be restored.
+  When a large airport loses runway capacity, queues form there and delay travels onward with the aircraft. AeroFlow studies how to respond. It turns 13.9 million United States flight records from 2023 and 2024 into airport congestion forecasts, a discrete-event simulation of 50 capacity-limited airports, and an integer program that holds, moves or cancels flights. In a simulated four-hour capacity cut at Atlanta, the optimized plan reduced extra arrival delay from 1,473 to 664 hours and the longest runway queue from 179 to 54 aircraft, at the price of 157 cancellations. It is not always the right tool: in a 90-minute closure at Denver it cost more than doing nothing, because it planned for a longer closure and cancelled 348 flights that could not be restored. Across 24 held-out disruptions the optimized plan cut extra delay by 63% and total cost by 7.1%. A simple rule, landing aircraft before letting others take off at every airport, cut total cost by 12.5%, because we charge circling at twice the price of waiting on the ground. In forecasting, a graph network had the lowest or nearly the lowest delay error at every horizon, and removing its edges made it measurably worse.
 ---
 
-**This is a working draft.** The held-out evaluation is still running, so forecasting scores and the eleven-policy comparison are marked as pending. The data, network, queueing and single-scenario results are final for this version.
+All results below come from finished runs.
 
 # Introduction
 
@@ -67,21 +67,53 @@ At each half hour $t$ and horizon $h$ (30 minutes, 1, 3 and 6 hours) we predict 
 
 **Mean absolute error of delay on the test period, minutes**
 
-*Pending. This result appears when the held-out evaluation finishes.*
+| Model | 30 min | 1 h | 3 h | 6 h |
+|:--|--:|--:|--:|--:|
+| Historical average | 10.94 | 10.93 | 10.93 | 10.93 |
+| Persistence | 10.42 | 10.68 | 13.30 | 19.15 |
+| Linear | 8.49 | 8.66 | 9.04 | 9.54 |
+| LightGBM, time | 7.22 | 7.53 | 7.99 | 8.41 |
+| LightGBM, time and weather | 7.22 | 7.53 | 7.97 | 8.39 |
+| LightGBM, with network | 7.11 | 7.38 | 7.79 | **8.22** |
+| Graph network | **7.08** | **7.35** | **7.73** | 8.23 |
+| Graph network, no edges | 7.20 | 7.50 | 7.97 | 8.44 |
 
 **Brier score of congestion on the test period**
 
-*Pending. This result appears when the held-out evaluation finishes.*
+| Model | 30 min | 1 h | 3 h | 6 h |
+|:--|--:|--:|--:|--:|
+| Historical average | 0.1094 | 0.1094 | 0.1092 | 0.1092 |
+| Persistence | 0.1121 | 0.1176 | 0.1299 | 0.1468 |
+| Linear | 0.0669 | 0.0712 | 0.0794 | 0.0877 |
+| LightGBM, time | 0.0561 | 0.0616 | 0.0713 | 0.0801 |
+| LightGBM, time and weather | 0.0561 | 0.0613 | 0.0708 | 0.0793 |
+| LightGBM, with network | 0.0547 | 0.0595 | 0.0678 | 0.0760 |
+| Graph network | **0.0545** | **0.0591** | **0.0673** | **0.0753** |
+| Graph network, no edges | 0.0554 | 0.0609 | 0.0706 | 0.0787 |
 
 **Paired difference in absolute error, minutes, with 95% weekly block bootstrap intervals (negative favors the first model)**
 
-*Pending. This result appears when the held-out evaluation finishes.*
+| Comparison | 30 min | 1 h | 3 h | 6 h |
+|:--|--:|--:|--:|--:|
+| LightGBM, with network vs LightGBM, time and weather | -0.10 [-0.13, -0.07] | -0.15 [-0.18, -0.11] | -0.18 [-0.23, -0.13] | -0.17 [-0.23, -0.10] |
+| LightGBM, with network vs LightGBM, time | -0.11 [-0.13, -0.08] | -0.15 [-0.19, -0.11] | -0.19 [-0.25, -0.13] | -0.19 [-0.26, -0.12] |
+| Graph network vs Graph network, no edges | -0.11 [-0.14, -0.09] | -0.15 [-0.17, -0.12] | -0.23 [-0.29, -0.17] | -0.22 [-0.29, -0.12] |
+| Graph network vs LightGBM, with network | -0.03 [-0.04, -0.01] | -0.02 [-0.04, -0.00] | -0.06 [-0.08, -0.02] | +0.00 [-0.05, +0.07] |
+| LightGBM, time vs Historical average | -3.72 [-4.29, -3.34] | -3.40 [-3.94, -3.05] | -2.94 [-3.45, -2.59] | -2.52 [-3.04, -2.14] |
 
 **Paired difference in Brier score**
 
-*Pending. This result appears when the held-out evaluation finishes.*
+| Comparison | 30 min | 1 h | 3 h | 6 h |
+|:--|--:|--:|--:|--:|
+| LightGBM, with network vs LightGBM, time and weather | -0.0013 [-0.0018, -0.0009] | -0.0018 [-0.0025, -0.0011] | -0.0030 [-0.0043, -0.0018] | -0.0033 [-0.0048, -0.0018] |
+| LightGBM, with network vs LightGBM, time | -0.0014 [-0.0019, -0.0009] | -0.0020 [-0.0027, -0.0013] | -0.0035 [-0.0048, -0.0023] | -0.0041 [-0.0058, -0.0025] |
+| Graph network vs Graph network, no edges | -0.0009 [-0.0013, -0.0006] | -0.0018 [-0.0022, -0.0013] | -0.0033 [-0.0042, -0.0022] | -0.0034 [-0.0044, -0.0019] |
+| Graph network vs LightGBM, with network | -0.0003 [-0.0006, +0.0001] | -0.0005 [-0.0008, -0.0001] | -0.0005 [-0.0009, -0.0001] | -0.0007 [-0.0014, +0.0001] |
+| LightGBM, time vs Historical average | -0.0533 [-0.0750, -0.0364] | -0.0478 [-0.0684, -0.0322] | -0.0379 [-0.0570, -0.0238] | -0.0291 [-0.0466, -0.0164] |
 
-*Pending. This result appears when the held-out evaluation finishes.*
+Network information helps at every horizon. Adding upstream airports to LightGBM lowered both errors, and the graph network beat its own edge-free copy by 0.11 minutes at 30 minutes and 0.23 at three hours, about 2.9%. All of these intervals exclude zero, which supports H1 and H2 as tested here. The effect is consistent but small. Most of the improvement over a historical average (10.93 against 7.35 minutes at one hour) comes from an airport's own recent state. Weather features added little beyond that state.
+
+Coverage of the 90% intervals on the test period: 91.5% at 30 min, 91.2% at 1 h, 91.3% at 3 h, 91.2% at 6 h.
 
 # Queueing and simulation
 
@@ -159,7 +191,29 @@ Solving the Atlanta scenario 21 times with different prices on cancellations and
 
 Change in total cost against the original schedule, averaged over held-out disruptions, with 95% intervals that resample whole disruptions:
 
-*Pending. This result appears when the held-out evaluation finishes.*
+| Policy | Cost change, min | 95% interval | Cancelled | Recovery, h | Solve, s |
+|:--|--:|--:|--:|--:|--:|
+| Arrivals first | -33,594 | [-37,967, -29,241] | 0 | 10.7 | none |
+| Perfect information | -29,176 | [-41,167, -18,536] | 101 | 7.6 | 1.62 |
+| Greedy by later legs | -20,084 | [-23,240, -17,096] | 0 | 10.6 | none |
+| Optimized, mean duration | -19,168 | [-29,018, -10,031] | 120 | 7.1 | 1.71 |
+| Optimized, scenarios | -18,785 | [-27,484, -10,620] | 127 | 6.1 | 2.06 |
+| Optimized once | -15,736 | [-24,270, -7,567] | 86 | 8.3 | 2.54 |
+| Optimized, CVaR | -10,384 | [-22,978, 590] | 243 | 4.7 | 1.77 |
+| Optimized, no forecast | -9,914 | [-14,736, -5,841] | 43 | 9.3 | 1.63 |
+| Ration by schedule | -5,891 | [-9,861, -2,196] | 0 | 11.4 | none |
+| Original schedule | 0 | [0, 0] | 0 | 10.5 | none |
+| Optimized, persistence | 534 | [-14,672, 13,306] | 319 | 3.3 | 1.36 |
+
+There were 24 disruptions with 4 shared random draws each. Three findings stand out.
+
+**The optimizer works, but a simple rule costs less (H3 is not supported as stated).** The optimized plan cut extra delay from 907 to 332 hours and total cost by 19,168 minutes, with 120 cancellations on average. Serving arrivals first cut cost by 33,594 minutes with no cancellations, even though it *added* 214 hours of delay, because it nearly removes circling. The comparison is uneven in one respect: the rule acts at all 50 airports, while the optimizer plans only for the disrupted hub and leaves first come, first served in place elsewhere. The ranking also rests on a price. If a minute of circling costs less than about 1.6 minutes on the ground, the optimized plan becomes cheaper. The two ideas can be combined, and that is the obvious next experiment.
+
+**Planning for uncertainty did not help (H4 is not supported).** Planning against sampled end times saved 18,785 minutes, about the same as planning for the mean. The risk-averse version saved 10,384, with an interval that includes zero, because it cancelled 243 flights on average.
+
+**Knowing the end time is valuable.** The same optimizer with perfect information saved a further 10,008 minutes per disruption. That further saving is an upper bound on what a better forecast of disruption length could add to this planner. With no forecast at all it saved only 9,914.
+
+Extreme waits fell. The 95th percentile runway wait dropped by 4.7 minutes from 20.0 (interval 2.9 to 6.9), which is consistent with H7, although this compares against the original schedule and not against a plan that ignores queues.
 
 # Observed disruption days
 
@@ -173,6 +227,8 @@ These are recorded outcomes, not simulations. Days run from 09:00 UTC. The FAA t
 
 # Negative results and corrections
 
+- A simple arrivals-first rule had lower total cost than every usable optimized plan, under the assumed price of circling.
+- Scenario-based and risk-averse planning did not beat planning for the mean duration.
 - The optimizer loses to doing nothing when a disruption ends much sooner than planned.
 - An early planner rounded departures up to the next slot. It added so much delay that it lost to first come, first served even with perfect information. Fixing the rounding changed the ranking.
 - Recovery time was first defined by an absolute queue length. It reported about ten hours of recovery on a day with no disruption, so it is now measured against the undisrupted run.
@@ -189,7 +245,7 @@ These are recorded outcomes, not simulations. Days run from 09:00 UTC. The FAA t
 
 # Conclusion
 
-On public data, a modest integer program can shrink queues and delay after a capacity cut, mostly by keeping aircraft at the gate and cancelling a small share of flights. The gain depends on a good estimate of when capacity returns. The next step is to supply that estimate from learned forecasts and to test whether better forecasts produce better decisions.
+On public data, a modest integer program can shrink queues and delay after a capacity cut, mostly by keeping aircraft at the gate and cancelling a small share of flights. Landing arrivals first everywhere is simpler and scored better once circling is priced at twice the ground rate, so the optimizer should be built on top of that rule. Network information improves congestion forecasts by a small but consistent amount. The optimizer's gain depends on a good estimate of when capacity returns. The next step is to supply that estimate from learned forecasts and to test whether better forecasts produce better decisions.
 
 # Reproducibility {.unnumbered}
 

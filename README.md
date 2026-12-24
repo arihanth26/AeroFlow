@@ -9,12 +9,16 @@ A single disruption can ripple across an entire aviation network. AeroFlow uses 
 - **Website:** <https://arihanth26.github.io/AeroFlow/>
 - **Report:** [report/report.pdf](report/report.pdf)
 
-**This is a working draft.** The held-out evaluation is still running, so forecasting scores and the eleven-policy comparison are marked as pending. The data, network, queueing and single-scenario results are final for this version.
+All results below come from finished runs.
 
-## What it found so far
+## What it found
 
 - **Lateness is inherited.** An aircraft that lands 60 to 120 minutes late leaves 76 minutes late on its next flight, on average.
-- **Optimization can help a lot.** In a simulated 60% capacity cut at Atlanta, extra delay fell from 1,473 to 664 hours and the longest runway queue from 179 to 54 aircraft. The price was 157 cancelled flights.
+- **Network information improves forecasts, slightly but consistently.** A graph network beats the same model without its edges at every horizon, by 0.11 to 0.23 minutes of average error.
+- **Optimization cuts delay sharply.** Across 24 held-out disruptions it removed 63% of the extra delay, at the price of 120 cancelled flights on average.
+- **A simple rule still scored better on total cost.** Landing aircraft before takeoffs, at every airport, cut cost by 12.5% against 7.1% for the optimizer. This depends on the assumed price of circling: below about 1.6 ground minutes per minute, the optimizer wins.
+- **Planning for uncertainty did not help here.** Scenario and risk-averse versions did no better than planning for the average disruption.
+- **One example.** In a simulated 60% capacity cut at Atlanta, extra delay fell from 1,473 to 664 hours and the longest runway queue from 179 to 54 aircraft. The price was 157 cancelled flights.
 - **It can also backfire.** When Denver closed for only 90 minutes, the optimizer planned for a longer closure, cancelled 348 flights and cost more than doing nothing.
 
 ## Four scenarios
@@ -38,13 +42,34 @@ Real timetable of 14 June 2024, assumed capacity cuts, one simulated day each.
 
 ## Eleven policies on held-out disruptions
 
-*Pending. This result appears when the held-out evaluation finishes.*
+| Policy | Cost change, min | 95% interval | Cancelled | Recovery, h | Solve, s |
+|:--|--:|--:|--:|--:|--:|
+| Arrivals first | -33,594 | [-37,967, -29,241] | 0 | 10.7 | none |
+| Perfect information | -29,176 | [-41,167, -18,536] | 101 | 7.6 | 1.62 |
+| Greedy by later legs | -20,084 | [-23,240, -17,096] | 0 | 10.6 | none |
+| Optimized, mean duration | -19,168 | [-29,018, -10,031] | 120 | 7.1 | 1.71 |
+| Optimized, scenarios | -18,785 | [-27,484, -10,620] | 127 | 6.1 | 2.06 |
+| Optimized once | -15,736 | [-24,270, -7,567] | 86 | 8.3 | 2.54 |
+| Optimized, CVaR | -10,384 | [-22,978, 590] | 243 | 4.7 | 1.77 |
+| Optimized, no forecast | -9,914 | [-14,736, -5,841] | 43 | 9.3 | 1.63 |
+| Ration by schedule | -5,891 | [-9,861, -2,196] | 0 | 11.4 | none |
+| Original schedule | 0 | [0, 0] | 0 | 10.5 | none |
+| Optimized, persistence | 534 | [-14,672, 13,306] | 319 | 3.3 | 1.36 |
 
 ## Forecasting
 
 Mean absolute error of airport delay on July to December 2024, in minutes.
 
-*Pending. This result appears when the held-out evaluation finishes.*
+| Model | 30 min | 1 h | 3 h | 6 h |
+|:--|--:|--:|--:|--:|
+| Historical average | 10.94 | 10.93 | 10.93 | 10.93 |
+| Persistence | 10.42 | 10.68 | 13.30 | 19.15 |
+| Linear | 8.49 | 8.66 | 9.04 | 9.54 |
+| LightGBM, time | 7.22 | 7.53 | 7.99 | 8.41 |
+| LightGBM, time and weather | 7.22 | 7.53 | 7.97 | 8.39 |
+| LightGBM, with network | 7.11 | 7.38 | 7.79 | **8.22** |
+| Graph network | **7.08** | **7.35** | **7.73** | 8.23 |
+| Graph network, no edges | 7.20 | 7.50 | 7.97 | 8.44 |
 
 ## How it works
 

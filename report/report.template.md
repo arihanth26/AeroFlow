@@ -4,7 +4,7 @@ geometry: margin=1in
 fontsize: 11pt
 colorlinks: true
 abstract: |
-  When a large airport loses runway capacity, queues form there and delay travels onward with the aircraft. AeroFlow studies how to respond. It turns {{rows_m}} million United States flight records from 2023 and 2024 into airport congestion forecasts, a discrete-event simulation of 50 capacity-limited airports, and an integer program that holds, moves or cancels flights. In a simulated four-hour capacity cut at Atlanta, the optimized plan reduced extra arrival delay from {{atl_x0}} to {{atl_x1}} hours and the longest runway queue from {{atl_q0}} to {{atl_q1}} aircraft, at the price of {{atl_c}} cancellations. It is not always the right tool: in a 90-minute closure at Denver it cost more than doing nothing, because it planned for a longer closure and cancelled {{den_c}} flights that could not be restored.
+  When a large airport loses runway capacity, queues form there and delay travels onward with the aircraft. AeroFlow studies how to respond. It turns {{rows_m}} million United States flight records from 2023 and 2024 into airport congestion forecasts, a discrete-event simulation of 50 capacity-limited airports, and an integer program that holds, moves or cancels flights. In a simulated four-hour capacity cut at Atlanta, the optimized plan reduced extra arrival delay from {{atl_x0}} to {{atl_x1}} hours and the longest runway queue from {{atl_q0}} to {{atl_q1}} aircraft, at the price of {{atl_c}} cancellations. It is not always the right tool: in a 90-minute closure at Denver it cost more than doing nothing, because it planned for a longer closure and cancelled {{den_c}} flights that could not be restored. Across {{eps}} held-out disruptions the optimized plan cut extra delay by {{m_cut}}% and total cost by {{m_pct}}%. A simple rule, landing aircraft before letting others take off at every airport, cut total cost by {{a_pct}}%, because we charge circling at twice the price of waiting on the ground. In forecasting, a graph network had the lowest or nearly the lowest delay error at every horizon, and removing its edges made it measurably worse.
 ---
 
 {{status}}
@@ -81,6 +81,8 @@ At each half hour $t$ and horizon $h$ (30 minutes, 1, 3 and 6 hours) we predict 
 
 {{paired_cong}}
 
+Network information helps at every horizon. Adding upstream airports to LightGBM lowered both errors, and the graph network beat its own edge-free copy by {{edge_lo}} minutes at 30 minutes and {{edge_hi}} at three hours, about {{edge_pct}}%. All of these intervals exclude zero, which supports H1 and H2 as tested here. The effect is consistent but small. Most of the improvement over a historical average ({{hist1}} against {{gnn1}} minutes at one hour) comes from an airport's own recent state. Weather features added little beyond that state.
+
 {{interval}}
 
 # Queueing and simulation
@@ -141,6 +143,16 @@ Change in total cost against the original schedule, averaged over held-out disru
 
 {{recovery_table}}
 
+There were {{eps}} disruptions with {{reps}} shared random draws each. Three findings stand out.
+
+**The optimizer works, but a simple rule costs less (H3 is not supported as stated).** The optimized plan cut extra delay from {{o_delay}} to {{m_delay}} hours and total cost by {{m_cost}} minutes, with {{m_canc}} cancellations on average. Serving arrivals first cut cost by {{a_cost}} minutes with no cancellations, even though it *added* {{a_delay}} hours of delay, because it nearly removes circling. The comparison is uneven in one respect: the rule acts at all 50 airports, while the optimizer plans only for the disrupted hub and leaves first come, first served in place elsewhere. The ranking also rests on a price. If a minute of circling costs less than about {{even}} minutes on the ground, the optimized plan becomes cheaper. The two ideas can be combined, and that is the obvious next experiment.
+
+**Planning for uncertainty did not help (H4 is not supported).** Planning against sampled end times saved {{s_cost}} minutes, about the same as planning for the mean. The risk-averse version saved {{c_cost}}, with an interval that includes zero, because it cancelled {{c_canc}} flights on average.
+
+**Knowing the end time is valuable.** The same optimizer with perfect information saved a further {{voi}} minutes per disruption. That further saving is an upper bound on what a better forecast of disruption length could add to this planner. With no forecast at all it saved only {{nf_cost}}.
+
+Extreme waits fell. The 95th percentile runway wait dropped by {{p95a}} minutes from {{p95o}} (interval {{p95lo}} to {{p95hi}}), which is consistent with H7, although this compares against the original schedule and not against a plan that ignores queues.
+
 # Observed disruption days
 
 These are recorded outcomes, not simulations. Days run from 09:00 UTC. The FAA traced the first event to a damaged database file [11].
@@ -149,6 +161,8 @@ These are recorded outcomes, not simulations. Days run from 09:00 UTC. The FAA t
 
 # Negative results and corrections
 
+- A simple arrivals-first rule had lower total cost than every usable optimized plan, under the assumed price of circling.
+- Scenario-based and risk-averse planning did not beat planning for the mean duration.
 - The optimizer loses to doing nothing when a disruption ends much sooner than planned.
 - An early planner rounded departures up to the next slot. It added so much delay that it lost to first come, first served even with perfect information. Fixing the rounding changed the ranking.
 - Recovery time was first defined by an absolute queue length. It reported about ten hours of recovery on a day with no disruption, so it is now measured against the undisrupted run.
@@ -165,7 +179,7 @@ These are recorded outcomes, not simulations. Days run from 09:00 UTC. The FAA t
 
 # Conclusion
 
-On public data, a modest integer program can shrink queues and delay after a capacity cut, mostly by keeping aircraft at the gate and cancelling a small share of flights. The gain depends on a good estimate of when capacity returns. The next step is to supply that estimate from learned forecasts and to test whether better forecasts produce better decisions.
+On public data, a modest integer program can shrink queues and delay after a capacity cut, mostly by keeping aircraft at the gate and cancelling a small share of flights. Landing arrivals first everywhere is simpler and scored better once circling is priced at twice the ground rate, so the optimizer should be built on top of that rule. Network information improves congestion forecasts by a small but consistent amount. The optimizer's gain depends on a good estimate of when capacity returns. The next step is to supply that estimate from learned forecasts and to test whether better forecasts produce better decisions.
 
 # Reproducibility {.unnumbered}
 
