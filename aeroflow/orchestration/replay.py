@@ -30,7 +30,7 @@ def context(run):
     p, s = run.load("panel"), run.cfg["splits"]
     tr = p.times < np.datetime64(s["train_end"])
     nominal = nominal_capacity(p.moves, tr)
-    return p, nominal, K.implied(p, nominal, tr), K.splits(p.times, s["train_end"], s["val_end"])
+    return p, nominal, K.implied(p, nominal, tr, run.cfg["replay"].get("min_queue", 8)), K.splits(p.times, s["train_end"], s["val_end"])
 
 
 def loads(run):
@@ -38,7 +38,7 @@ def loads(run):
     cfg = run.cfg["data"]
     df = run.flights()
     if run.synthetic:
-        df.select(est_pax=pl.lit(100.), est_cargo_lb=pl.lit(50.)).write_parquet(run.work / "loads.parquet")
+        df.with_columns(est_pax=pl.lit(100.), est_cargo_lb=pl.lit(50.)).select("est_pax", "est_cargo_lb").write_parquet(run.work / "loads.parquet")
         run.report("loads", {"source_share": {"synthetic constant": 1.}})
         return
     t = t100.monthly(range(cfg["start"][0], cfg["end"][0] + 1))

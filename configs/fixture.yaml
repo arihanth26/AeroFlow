@@ -41,3 +41,4 @@ replay:                          # round two: real capacity losses and learned c
   gnn_epochs: 2
   workers: 2
   severity: {depth: 1.0, busy: 0.0, min_bins: 1}
+  min_queue: 1

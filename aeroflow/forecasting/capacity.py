@@ -15,14 +15,14 @@ LEADS = 16          # half-hour bins, so eight hours
 FLOOR = .1
 
 
-def implied(p, nominal: np.ndarray, train: np.ndarray) -> dict:
+def implied(p, nominal: np.ndarray, train: np.ndarray, min_queue: int = 8) -> dict:
     """ratio[t, j]: capacity over the hour from t as a share of nominal, 1 when no queue binds."""
     T, N = p.backlog.shape
     hour = np.zeros((T, N), np.float32)
     hour[:-1] = p.moves[:-1] + p.moves[1:]
     hour[-1] = p.moves[-1] * 2
-    thr = np.maximum(8, np.quantile(p.backlog[train], .95, axis=0))
-    low = np.maximum(5, np.quantile(p.backlog[train], .90, axis=0))
+    thr = np.maximum(min_queue, np.quantile(p.backlog[train], .95, axis=0))
+    low = np.maximum(min(5, min_queue), np.quantile(p.backlog[train], .90, axis=0))
     after = np.concatenate([p.backlog[1:], p.backlog[-1:]])
     binding = after >= thr
     raw = np.clip(hour / nominal, FLOOR, 1)
