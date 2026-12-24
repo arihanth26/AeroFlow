@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { clock, fmt, hm, phase, POLICY, useData, type PolicyRun, type Scenario } from './data';
 import { Bars, Lines, Scatter } from './charts';
 import { ReplayMap } from './map';
@@ -102,13 +102,13 @@ function Gantt({ sc, A, B, i, t, an, bn }: { sc: Scenario; A: PolicyRun; B: Poli
   return <div className="scrollx"><svg viewBox="0 0 800 130" className="gantt" role="img" aria-label="Schedule of this aircraft under each plan">{row(8, 'Timetable')}{row(44, an, A, '#e76624')}{row(80, bn, B, '#00a888')}{t > x0 && t < x1 && <line x1={X(t)} x2={X(t)} y1={0} y2={108} className="cursor" />}<text x={86} y={124} className="tick">{clock(sc, x0)}</text><text x={786} y={124} textAnchor="end" className="tick">{clock(sc, x1)}</text></svg><p className="note">Dashed: held at the gate. Amber: waiting for a departure slot. Coral: circling before landing.</p></div>;
 }
 
-function Optim({ sc, A, B, an, bn, sel, pick, t }: { sc: Scenario; A: PolicyRun; B: PolicyRun; an: string; bn: string; sel: number; pick: (i: number) => void; t: number }) {
+function Optim({ sc, A, B, an, bn, sel, pick, t, info }: { sc: Scenario; A: PolicyRun; B: PolicyRun; an: string; bn: string; sel: number; pick: (i: number) => void; t: number; info: ReactNode }) {
   const d = useMemo(() => decisions(sc, A, B), [sc, A, B]), [kind, setKind] = useState<'cancel' | 'hold' | 'earlier'>('hold'), l = d.filter(x => x.kind === kind), S = B.solves.filter(s => s.incumbent);
   return <div className="cols"><div><h3>Inside the optimizer</h3><p>This compares two finished plans. It explains what changed, not the order in which the solver searched.</p>
     <div className="seg" role="group" aria-label="Type of change">{([['hold', 'Held longer'], ['cancel', 'Cancelled'], ['earlier', 'Arrive sooner']] as const).map(([k, n]) => <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>{n} ({d.filter(x => x.kind === k).length})</button>)}</div>
     <ul className="declist">{l.slice(0, 12).map(x => <li key={x.i}><button className={sel === x.i ? 'on' : ''} onClick={() => pick(x.i)}><b>{sc.flights[x.i].id}</b> {sc.flights[x.i].o} to {sc.flights[x.i].d}<em>{kind === 'cancel' ? clock(sc, sc.flights[x.i].s) : hm(x.size)}</em></button></li>)}{!l.length && <li className="more">No flights in this group for this pair of plans.</li>}</ul></div>
     <div>{S.length ? <><h3>What the solver reported</h3><p>Each row is one replan of {bn}. The bound proves how far the plan could be from the best possible one, given the forecast.</p><div className="scrollx"><table><thead><tr><th>Replan at</th><th>Flights</th><th>Yes/no choices</th><th>Constraints</th><th>Cost</th><th>Bound</th><th>Gap</th><th>Seconds</th></tr></thead><tbody>{S.map(s => <tr key={s.now}><td>{clock(sc, s.now)}</td><td>{fmt(s.flights)}</td><td>{fmt(s.binaries)}</td><td>{fmt(s.constraints)}</td><td>{fmt(s.objective)}</td><td>{s.bound === null ? 'none' : fmt(s.bound)}</td><td>{fmt(s.gap * 100, 2)}%</td><td>{fmt(s.seconds, 2)}</td></tr>)}</tbody></table></div></> : <><h3>No solver here</h3><p>{bn} follows a rule rather than an optimization. Choose “Optimized plan” on the right to see solver output.</p></>}
-      {sel >= 0 && <><h3>Follow this aircraft</h3><Gantt {...{ sc, A, B, an, bn, t }} i={sel} /></>}</div></div>;
+      {sel >= 0 && <><h3>Follow this aircraft</h3><Gantt {...{ sc, A, B, an, bn, t }} i={sel} />{info}</>}</div></div>;
 }
 
 const KP: [string, string, (n: number) => string][] = [['excess_delay_min', 'Extra delay from the disruption', n => `${fmt(n / 60)} h`], ['cancelled', 'Flights cancelled', n => fmt(n)], ['airborne_wait_min', 'Time circling before landing', n => `${fmt(n / 60)} h`], ['peak_queue', 'Longest hub queue', n => `${fmt(n)} aircraft`], ['recovery_min', 'Hub queue back to normal', hm], ['p95_delay', 'Delay of the worst 5% of flights, at least', n => hm(n)], ['cost_min', 'Total cost, in delay minutes', n => fmt(n)]];
@@ -122,10 +122,10 @@ function Recovery({ sc, a, b, t }: { sc: Scenario; a: string; b: string; t: numb
       <div><h3>Delay piling up</h3><p>Late arrivals added up over the day, for hub flights and the later legs of those aircraft.</p><Lines label="Cumulative arrival delay" yName="Hours of arrival delay so far" x={cum[a].map((_: number, i: number) => i * 5)} fx={m => clock(sc, m).slice(0, 5)} cursor={t} ticks={[180, 360, 540, 720, 900, 1080]} series={[...new Set([a, b])].map(k => ({ name: POLICY[k].name, color: POLICY[k].color, y: cum[k] }))} /></div></div></div>;
 }
 
-function Details({ sc, A, B, a, b, i, t, close }: { sc: Scenario; A: PolicyRun; B: PolicyRun; a: string; b: string; i: number; t: number; close: () => void }) {
+function Details({ sc, A, B, a, b, i, t, close, inline }: { inline?: boolean; sc: Scenario; A: PolicyRun; B: PolicyRun; a: string; b: string; i: number; t: number; close: () => void }) {
   const f = sc.flights[i], names: Record<string, string> = { cancelled: 'Cancelled', scheduled: 'Not due yet', held: 'Late at the gate', dep_queue: 'Lined up to depart', airborne: 'In the air', arr_queue: 'Waiting to land', landed: 'Landed' };
   const c = (r: PolicyRun, k: string) => { const x = r.cancelled.includes(i); return <tr><th><i style={{ background: POLICY[k].color }} />{POLICY[k].short}</th><td>{names[phase(sc, r, i, t, new Set(r.cancelled))]}</td><td>{x || r.dep[i] === null ? 'none' : clock(sc, r.dep[i]!).slice(0, 5)}</td><td>{x || r.arr[i] === null ? 'none' : clock(sc, r.arr[i]!).slice(0, 5)}</td><td>{x || r.arr[i] === null ? 'none' : hm(Math.max(0, r.arr[i]! - f.s - f.b))}</td></tr>; };
-  return <aside className="detail" aria-live="polite"><button className="x" onClick={close} aria-label="Close flight details">Close</button><h3>{f.id}, {f.o} to {f.d}</h3><p>Timetable: leaves {clock(sc, f.s)}, arrives {clock(sc, f.s + f.b)}.</p><div className="scrollx"><table><thead><tr><th>Plan</th><th>Now</th><th>Leaves</th><th>Lands</th><th>Late by</th></tr></thead><tbody>{c(A, a)}{b !== a && c(B, b)}</tbody></table></div>{a !== b && a !== 'no_disruption' && <p>{explain(sc, A, B, i, THE[a], THE[b])}</p>}</aside>;
+  return <aside className={inline ? "detail inline" : "detail"} aria-live="polite"><button className="x" onClick={close} aria-label="Close flight details">Close</button><h3>{f.id}, {f.o} to {f.d}</h3><p>Timetable: leaves {clock(sc, f.s)}, arrives {clock(sc, f.s + f.b)}.</p><div className="scrollx"><table><thead><tr><th>Plan</th><th>Now</th><th>Leaves</th><th>Lands</th><th>Late by</th></tr></thead><tbody>{c(A, a)}{b !== a && c(B, b)}</tbody></table></div>{a !== b && a !== 'no_disruption' && <p>{explain(sc, A, B, i, THE[a], THE[b])}</p>}</aside>;
 }
 
 export function Lab() {
@@ -134,10 +134,12 @@ export function Lab() {
   const pl = usePlayer(Math.min(END, Math.max(0, Number(q.t) || 240))), [sel, setSel] = useState(-1), [step, setStep] = useState(-1), [copied, setCopied] = useState(false);
   const set = (o: Record<string, string>) => go('lab', { s, a, b, v: view, t: String(Math.round(pl.t)), ...o }, true);
   useEffect(() => { setSel(-1); }, [s]);
+  useEffect(() => { const v = Number(q.t); if (q.t && v >= 0 && Math.round(pl.t) !== v) pl.setT(Math.min(END, v)); }, [q.t]);
   const guide = (k: number) => { if (k >= GUIDE.length) { setStep(-1); return; } setStep(k); pl.setOn(false); pl.setT(GUIDE[k][0]); go('lab', { s, a: 'original_fcfs', b: 'milp_historical', v: GUIDE[k][1], t: String(GUIDE[k][0]) }, true); };
   if (error) return <p className="err">{error}</p>; if (!sc) return <p className="wait">Loading the simulated day…</p>;
   const A = sc.policies[a], B = sc.policies[b], t = pl.t, pick = (i: number) => setSel(i), x5 = A.queue5.slice(0, 229).map((_, i) => i * 5), two = a === b ? [[a, A] as const] : [[a, A] as const, [b, B] as const];
   const mark = [{ from: sc.disruption[0], to: sc.disruption[1], text: 'Capacity cut' }];
+  const info = sel >= 0 && sc.flights[sel] ? <Details {...{ sc, A, B, a, b, t }} i={sel} close={() => setSel(-1)} inline={view === 'optimization'} /> : null;
   const head = (k: string, r: PolicyRun) => <h3 className="ph"><i style={{ background: POLICY[k].color }} />{POLICY[k].name}<em>hub queue {r.queue5[Math.min(287, Math.floor(t / 5))]}</em></h3>;
   return <section className="lab">
     <div className="labhead"><div><h1>Disruption Lab</h1><p>{sc.title}, starting {clock(sc, sc.disruption[0])} on 14 June 2024. Real timetable, simulated operations. The cut itself is an assumed test, not a historical event.</p></div>
@@ -152,9 +154,9 @@ export function Lab() {
     {view === 'network' && <><div className={two.length > 1 ? 'pair' : ''}>{two.map(([k, r]) => <div key={k}>{head(k, r)}<ReplayMap sc={sc} run={r} t={t} sel={sel} pick={pick} label={`${POLICY[k].name} at ${clock(sc, t)}`} /></div>)}</div><p className="note keyline"><span><i style={{ background: '#9fdbe6' }} />On time or under 15 min late</span><span><i style={{ background: '#f0b23c' }} />15 to 60 min late</span><span><i style={{ background: '#ff6b61' }} />Over an hour late</span><span>Rings count aircraft waiting. Select an aircraft for details. Shown: {fmt(sc.flights.length)} hub flights and later legs, out of {fmt(sc.network_flights)} simulated.</span></p></>}
     {view === 'airport' && <><div className={two.length > 1 ? 'pair' : ''}>{two.map(([k, r]) => <div key={k}>{head(k, r)}<AirportView sc={sc} run={r} t={t} sel={sel} pick={pick} /></div>)}</div><p className="note">Operational schematic. It shows modeled queues at {sc.hub} and does not depict the airport's real runway layout.</p></>}
     {view === 'queues' && <><Lines label="Hub queue by plan" yName={`Aircraft waiting for a runway at ${sc.hub}`} x={x5} fx={m => clock(sc, m).slice(0, 5)} cursor={t} onCursor={m => pl.setT(m)} ticks={[180, 360, 540, 720, 900, 1080]} bands={mark} series={[...new Set(['no_disruption', a, b])].map(k => ({ name: POLICY[k].name, color: POLICY[k].color, y: sc.policies[k].queue5.slice(0, 229), dash: k === 'no_disruption' ? '4 4' : undefined }))} /><div className={two.length > 1 ? 'pair' : ''}>{two.map(([k, r]) => <div key={k}>{head(k, r)}<Strips sc={sc} run={r} t={t} sel={sel} pick={pick} /></div>)}</div></>}
-    {view === 'optimization' && <Optim {...{ sc, A, B, sel, pick, t }} an={POLICY[a].name} bn={POLICY[b].name} />}
+    {view === 'optimization' && <Optim {...{ sc, A, B, sel, pick, t }} an={POLICY[a].name} bn={POLICY[b].name} info={info} />}
     {view === 'recovery' && <Recovery {...{ sc, a, b, t }} />}
-    {sel >= 0 && sc.flights[sel] && <Details {...{ sc, A, B, a, b, t }} i={sel} close={() => setSel(-1)} />}
+    {view !== 'optimization' && info}
   </section>;
 }
 
