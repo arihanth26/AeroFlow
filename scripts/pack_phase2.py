@@ -18,7 +18,7 @@ def g(x):
         return {k: g(v) for k, v in x.items()}
     if isinstance(x, list):
         return [g(v) for v in x]
-    return x if isinstance(x, bool | int | str) or x is None else int(round(x)) if abs(x) >= 1000 else float(f"{x:.4g}")
+    return x if isinstance(x, bool | int | str) or x is None else round(x) if abs(x) >= 1000 else float(f"{x:.4g}")
 
 
 def policies(tag, d, full):
