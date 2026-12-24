@@ -51,6 +51,13 @@ def test_schema_change_is_rejected():
         bts.clean(pl.DataFrame([row()], schema=bts.COLS).drop("DepDelay"))
 
 
+def test_known_gaps_resolve_and_unknown_airports_are_not_dropped_silently():
+    df, _ = bts.clean(pl.DataFrame([row(Origin="PBI")], schema=bts.COLS))
+    assert df.height == 1
+    with pytest.raises(ValueError, match="unknown airports"):
+        bts.clean(pl.DataFrame([row(Origin="Q0Q")], schema=bts.COLS))
+
+
 def test_backlog_matches_brute_force(flights, pan):
     j, t = 0, 1500
     now = pan.times[t].item()

@@ -69,7 +69,10 @@ def clean(raw: pl.DataFrame) -> tuple[pl.DataFrame, dict]:
     codes = set(df["Origin"].unique()) | set(df["Dest"].unique())
     tz = {c: airports.info(c)["tz"] for c in codes if c and airports.info(c)}
     unknown = sorted(c for c in codes if c and c not in tz)
+    before = df.height
     df = df.filter(pl.col("Origin").is_in(list(tz)) & pl.col("Dest").is_in(list(tz)))
+    if before - df.height > .002 * before:
+        raise ValueError(f"{before - df.height} of {before} flights use unknown airports {unknown}")
     hh = pl.col("CRSDepTime").str.zfill(4)
     mins = hh.str.slice(0, 2).cast(pl.Int32, strict=False) * 60 + \
         hh.str.slice(2, 2).cast(pl.Int32, strict=False)
