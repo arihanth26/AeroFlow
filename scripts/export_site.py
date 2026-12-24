@@ -230,7 +230,8 @@ def main():
     write_json(OUT / "results.json", {
         "generated": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"), "config": run.cfg,
         "forecast": rep("forecast_final"), "selection": rep("selection"), "recovery": rep("recovery_final"),
-        "recovery_val": rep("recovery_val"), "queue_check": rep("queue_check"), "weather": rep("weather")})
+        "recovery_val": rep("recovery_val"), "replay": rep("replay_final"), "replay_val": rep("replay_val"),
+        "replay_selection": rep("replay_selection"), "loads": rep("loads"), "queue_check": rep("queue_check"), "weather": rep("weather")})
     if v.results_only:
         return
     lf, p = pl.scan_parquet(run.work / "flights.parquet"), run.load("panel")
