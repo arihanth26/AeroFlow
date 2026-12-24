@@ -33,6 +33,19 @@ def context(run):
     return p, nominal, K.implied(p, nominal, tr, run.cfg["replay"].get("min_queue", 8)), K.splits(p.times, s["train_end"], s["val_end"])
 
 
+def keep(run, name, a, cap):
+    """Store forecasts for congested airports only, about a tenth of all rows."""
+    t, j = np.nonzero(cap["active"] & np.isfinite(a).all(-1))
+    run.save(name, (a.shape, t.astype(np.int32), j.astype(np.int16), a[t, j].astype(np.float32)))
+
+
+def fetch(run, name) -> np.ndarray:
+    shape, t, j, v = run.load(name)
+    out = np.full(shape, np.nan, np.float32)
+    out[t, j] = v
+    return out
+
+
 def loads(run):
     from ..data import t100
     cfg = run.cfg["data"]
@@ -54,11 +67,11 @@ def cap_tabular(run):
     from ..forecasting import capacity as K
     p, _, cap, sp = context(run)
     d = K.design(p, run.load("weather"), cap)
-    run.save("cap_climatology", K.climatology_predict(K.climatology(cap, sp), cap))
+    keep(run, "cap_climatology", K.climatology_predict(K.climatology(cap, sp), cap), cap)
     for name, g in (("lgbm_local", False), ("lgbm_graph", True)):
         if not (run.work / f"cap_{name}.pkl").exists():
             t = time.time()
-            run.save(f"cap_{name}", K.fit_lgbm(d, cap, sp, g, run.cfg["seed"]))
+            keep(run, f"cap_{name}", K.fit_lgbm(d, cap, sp, g, run.cfg["seed"]), cap)
             run.registry("capacity", name, time.time() - t, {})
 
 
@@ -74,10 +87,10 @@ def cap_gnn(run):
             f = f"cap_{name}_seed{k}"
             if not (run.work / f"{f}.pkl").exists():
                 out, info = K.fit_gnn(d, p, cap, sp, g, run.cfg["seed"] + k, epochs=c["gnn_epochs"])
-                run.save(f, out)
+                keep(run, f, out, cap)
                 run.registry("capacity", f"{name}_seed{k}", info["seconds"], {"mse": info["stop_loss"]}, info["device"])
-            parts.append(run.load(f))
-        run.save(f"cap_{name}", np.mean(parts, 0))
+            parts.append(fetch(run, f))
+        keep(run, f"cap_{name}", np.mean(parts, 0), cap)
 
 
 def predictions(run, cap) -> dict:
@@ -87,7 +100,7 @@ def predictions(run, cap) -> dict:
     oracle = np.ones((T, N, LEADS), np.float32)
     oracle[t, j] = future(cap["ratio"], t, j)
     return {"none": np.ones((T, N, LEADS), np.float32), "persistence": np.repeat(cap["known"][..., None], LEADS, 2),
-            **{m: run.load(f"cap_{m}") for m in ("climatology", "lgbm_local", "lgbm_graph", "gnn_no_edges", "gnn")},
+            **{m: fetch(run, f"cap_{m}") for m in ("climatology", "lgbm_local", "lgbm_graph", "gnn_no_edges", "gnn")},
             "oracle": oracle}
 
 
