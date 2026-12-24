@@ -47,7 +47,9 @@ class CapacityForecast:
 
 
 class MilpController:
-    def __init__(self, inst, forecast, times, beta=0., time_limit=60., T=48):
+    def __init__(self, inst, forecast, times, beta=0., time_limit=60., T=48, **costs):
+        """costs may set cancel_cost and queue_cost of the MILP objective."""
+        self.costs = costs
         self.inst, self.forecast, self.times, self.beta = inst, forecast, times, beta
         self.time_limit, self.T = time_limit, T
         self.solves, self.plans = [], []
@@ -108,7 +110,7 @@ class MilpController:
         cap = cap[:, dis] * SLOT / 60
         rel = I.sched - s0 * SLOT
         plan = recovery.solve(flights, first, rel, gap, I.next, o, d, ds, I.weight, cap, prob, fixed, q0,
-                              beta=self.beta, time_limit=self.time_limit)
+                              beta=self.beta, time_limit=self.time_limit, **self.costs)
         self.solves.append({"now": now, "scenarios": len(prob), "flights": len(flights), **plan.info})
         if not plan.info["incumbent"]:
             return {}

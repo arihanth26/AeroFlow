@@ -227,7 +227,34 @@ def simulate(inst: Instance, dr: Draws, discipline=fcfs, controller=None, log=Fa
             "asked": asked}
 
 
-def kpis(inst: Instance, r: dict, cancel_min: float = 240.0, airborne: float = 2.0) -> dict:
+def reference(inst: Instance, dr: Draws, nominal: np.ndarray) -> dict:
+    """The same flights and random draws with no disruption, served first come, first served."""
+    hold = inst.capacity
+    inst.capacity = np.repeat(np.asarray(nominal, float)[:, None], hold.shape[1], 1)
+    try:
+        return simulate(inst, dr)
+    finally:
+        inst.capacity = hold
+
+
+def queue_on(r: dict, a: int, grid: np.ndarray) -> np.ndarray:
+    t, k = (np.array(x) for x in zip(*r["qlog"][a]))
+    return k[np.searchsorted(t, grid, side="right") - 1]
+
+
+def recovery_time(inst: Instance, r: dict, ref: dict, slack: int = 5) -> float:
+    """Minutes from the disruption start until every disrupted airport's queue stays within
+    `slack` aircraft of the undisrupted run. Zero means it never left that band."""
+    grid = np.arange(inst.d_start, inst.sched.max() + 12 * 60, 5.0)
+    out = 0.0
+    for a in inst.disrupted:
+        over = np.nonzero(queue_on(r, a, grid) > queue_on(ref, a, grid) + slack)[0]
+        if len(over):
+            out = max(out, grid[over[-1]] + 5 - inst.d_start)
+    return float(out)
+
+
+def kpis(inst: Instance, r: dict, ref: dict, cancel_min: float = 240.0, airborne: float = 2.0) -> dict:
     """cost_min = arrival delay + (airborne - 1) * airborne wait + cancel_min * cancellations.
 
     The airborne ratio and cancellation charge are ASSUMED and need sensitivity runs."""
@@ -236,23 +263,21 @@ def kpis(inst: Instance, r: dict, cancel_min: float = 240.0, airborne: float = 2
     delay = np.maximum(0, r["arr"] - (inst.sched + inst.dur))
     w = r["wait"][ok].ravel()
     w = w[w > 0] if (w > 0).any() else np.zeros(1)
-    rec = 0.0
     peak = 0
     for a in inst.disrupted:
         ql = r["qlog"][a]
         peak = max(peak, max(k for _, k in ql))
-        # Recovery: last time the disrupted airport's queue exceeds three aircraft.
-        over = [ql[j + 1][0] if j + 1 < len(ql) else t for j, (t, k) in enumerate(ql) if k > 3]
-        rec = max(rec, max(over, default=inst.d_start) - inst.d_start)
+    ref_delay = np.maximum(0, ref["arr"] - (inst.sched + inst.dur))
+    base = float(np.nansum(ref_delay * inst.weight))
     tot = float((delay[ok] * inst.weight[ok]).sum())
     cc = float(cancel_min * inst.weight[can].sum())
     return {"flights": len(ok), "completed": int(ok.sum()), "cancelled": int(can.sum()),
-            "unfinished": int((~ok & ~can).sum()), "delay_min": tot, "cost_min": tot + cc + (airborne - 1) * float(r["wait"][ok, 1] @ inst.weight[ok]),
+            "unfinished": int((~ok & ~can).sum()), "delay_min": tot, "excess_delay_min": tot - base, "cost_min": tot + cc + (airborne - 1) * float(r["wait"][ok, 1] @ inst.weight[ok]),
             "mean_delay": float(delay[ok].mean()) if ok.any() else 0.0,
             "p95_delay": float(np.quantile(delay[ok], .95)) if ok.any() else 0.0,
             "queue_wait_min": float(r["wait"][ok].sum()), "p95_wait": float(np.quantile(w, .95)),
             "airborne_wait_min": float(r["wait"][ok, 1].sum()), "max_wait": float(w.max()),
-            "peak_queue": int(peak), "recovery_min": float(rec)}
+            "peak_queue": int(peak), "recovery_min": recovery_time(inst, r, ref)}
 
 
 def validate(inst: Instance, r: dict) -> list[str]:

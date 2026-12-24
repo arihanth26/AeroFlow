@@ -263,15 +263,16 @@ class Run:
 def evaluate(inst, name, nominal, dur, rc, seed, e, out):
     """One policy on one episode over all Monte Carlo replications."""
     from ..optimization.policies import make
-    from ..simulation.engine import draw, kpis, simulate, validate
+    from ..simulation.engine import draw, kpis, reference, simulate, validate
     t, reps, solves, bad = time.time(), [], [], []
     # The MILP is replanned per replication, so its count is reduced and recorded.
     n = rc["mc_reps"] if not name.startswith("milp") else max(2, rc["mc_reps"] // 10)
     for k in range(n):
         disc, ctl = make(name, inst, nominal, dur, rc, seed + k)
-        r = simulate(inst, draw(inst, seed + 7919 * k), disc, ctl)
+        dr = draw(inst, seed + 7919 * k)
+        r = simulate(inst, dr, disc, ctl)
         bad += validate(inst, r)
-        reps.append(kpis(inst, r))
+        reps.append(kpis(inst, r, reference(inst, dr, nominal)))
         solves += getattr(ctl, "solves", [])
     if bad:
         raise ValueError(f"{name} {e['id']}: {bad[:3]}")
@@ -281,7 +282,7 @@ def evaluate(inst, name, nominal, dur, rc, seed, e, out):
 
 def summarise(rows) -> dict:
     """Episode-level means and paired bootstrap against the original schedule, on shared seeds."""
-    keys = ["cost_min", "delay_min", "cancelled", "queue_wait_min", "airborne_wait_min", "p95_wait", "peak_queue",
+    keys = ["cost_min", "delay_min", "excess_delay_min", "cancelled", "queue_wait_min", "airborne_wait_min", "p95_wait", "peak_queue",
             "recovery_min", "p95_delay", "unfinished"]
     eps = sorted({r["episode"]["id"] for r in rows})
     by = {(r["episode"]["id"], r["policy"]): r for r in rows}

@@ -6,7 +6,17 @@ import pytest
 from aeroflow.optimization.policies import POLICIES, make
 from aeroflow.optimization.recovery import solve
 from aeroflow.queueing.analytic import mg1, mmc, mmc_wait_quantile
-from aeroflow.simulation.engine import Draws, Instance, arrivals_first, draw, kpis, simulate, validate
+from aeroflow.simulation.engine import (
+    Draws,
+    Instance,
+    arrivals_first,
+    draw,
+    kpis,
+    recovery_time,
+    reference,
+    simulate,
+    validate,
+)
 from aeroflow.simulation.episodes import durations
 
 RC = {"replan_every_bins": 4, "horizon_h": 8, "time_limit_s": 20, "n_scenarios": 6}
@@ -55,8 +65,9 @@ def test_reproducible_and_logged(busy):
 
 
 def test_arrivals_first_cuts_airborne_wait(busy):
-    I, _ = busy
-    a, b = (kpis(I, simulate(I, draw(I, 0), d)) for d in (arrivals_first, lambda i, k, kind, t: (t,)))
+    I, nom = busy
+    ref = reference(I, draw(I, 0), nom)
+    a, b = (kpis(I, simulate(I, draw(I, 0), d), ref) for d in (arrivals_first, lambda i, k, kind, t: (t,)))
     assert a["airborne_wait_min"] < b["airborne_wait_min"]
 
 
@@ -66,7 +77,7 @@ def test_every_policy_is_feasible(busy, name):
     disc, ctl = make(name, I, nom, durations(4, 500, 1), RC, 0)
     r = simulate(I, draw(I, 1), disc, ctl)
     assert validate(I, r) == []
-    k = kpis(I, r)
+    k = kpis(I, r, reference(I, draw(I, 1), nom))
     assert k["completed"] + k["cancelled"] + k["unfinished"] == k["flights"]
 
 
@@ -75,8 +86,16 @@ def test_perfect_information_beats_no_action(busy):
     c = {}
     for n in ("original_fcfs", "milp_oracle"):
         disc, ctl = make(n, I, nom, durations(4, 500, 1), RC, 0)
-        c[n] = kpis(I, simulate(I, draw(I, 1), disc, ctl))["cost_min"]
+        c[n] = kpis(I, simulate(I, draw(I, 1), disc, ctl), reference(I, draw(I, 1), nom))["cost_min"]
     assert c["milp_oracle"] < c["original_fcfs"]
+
+
+def test_recovery_is_zero_without_a_disruption(busy):
+    I, nom = busy
+    dr = draw(I, 0)
+    ref = reference(I, dr, nom)
+    assert recovery_time(I, ref, ref) == 0 and kpis(I, ref, ref)["excess_delay_min"] == 0
+    assert recovery_time(I, simulate(I, dr), ref) > 0
 
 
 def tiny(cap, weight, nxt=None, first=None, sched=None, gap=None, **k):
