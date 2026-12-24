@@ -21,6 +21,12 @@ if [ -z "${DRY:-}" ] && [ ! -f "$AF_SCRATCH/venv/.ready" ]; then
   touch "$AF_SCRATCH/venv/.ready"
 fi
 
+# Stop early when scratch is nearly full, rather than failing hours into a run.
+if [ -z "${DRY:-}" ] && ! { head -c 2G /dev/zero > "$AF_SCRATCH/.space"; } 2>/dev/null; then
+  rm -f "$AF_SCRATCH/.space"; echo "Less than 2 GB free in $AF_SCRATCH. Free some space first (see pace-quota)."; exit 1
+fi
+rm -f "$AF_SCRATCH/.space"
+
 # Ask the scheduler which GPU could start first, fastest type first. --test-only submits nothing.
 # V100, MI210 and R9700 are left out: slow, or unsupported by the pinned PyTorch build.
 best=""; part=""; when=9999999999
