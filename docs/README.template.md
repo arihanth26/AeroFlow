@@ -64,6 +64,7 @@ make fixture      # small synthetic run, for checking the code only
 make reproduce    # full run on real data, resumes where it stopped
 make site         # refresh website data, report and README from results
 make website      # build the website (needs Node 22 or newer)
+make publish      # build and publish to GitHub Pages
 ```
 
 On a Slurm cluster, `bash slurm/preflight.sh` shows limits, `bash slurm/submit.sh` submits four jobs (one uses a GPU), and `bash slurm/cleanup.sh` deletes the data afterwards.
