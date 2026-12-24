@@ -27,3 +27,17 @@ recovery:
   time_limit_s: 15
   replan_every_bins: 4
   workers: 2
+replay:                          # round two: real capacity losses and learned capacity forecasts
+  hubs: 8
+  episodes_val: 2
+  episodes_test: 2
+  horizon_h: 10
+  replan_h: 2
+  mc_reps: 1
+  n_scenarios: 3
+  queue_prices: [1.0, 1.5]
+  time_limit_s: 30
+  gnn_seeds: 1
+  gnn_epochs: 2
+  workers: 2
+  severity: {depth: 1.0, busy: 0.0, min_bins: 1}

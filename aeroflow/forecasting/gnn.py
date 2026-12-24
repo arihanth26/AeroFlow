@@ -14,7 +14,7 @@ LAGS = (0, 1, 2, 4, 8, 12)
 
 
 class STGraphNet(nn.Module):
-    def __init__(self, f_state, f_static, n, hidden=64, layers=2, use_graph=True):
+    def __init__(self, f_state, f_static, n, hidden=64, layers=2, use_graph=True, out=2):
         super().__init__()
         self.use_graph = use_graph
         self.emb = nn.Embedding(n, 16)
@@ -25,7 +25,7 @@ class STGraphNet(nn.Module):
         self.own = nn.ModuleList(nn.Linear(hidden, hidden) for _ in range(layers))
         self.norm = nn.ModuleList(nn.LayerNorm(hidden) for _ in range(layers))
         self.drop = nn.Dropout(.1)
-        self.head = nn.Linear(hidden, 2)
+        self.head = nn.Linear(hidden, out)
 
     def forward(self, seq, static, a_in, a_out):
         B, L, N, F = seq.shape

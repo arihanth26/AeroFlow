@@ -12,9 +12,11 @@ import numpy as np
 import polars as pl
 
 from ..io import atomic_bytes, load_config, read_json, store_dir, write_json
+from . import replay
 from .status import Status, git_rev
 
-STAGES = ["data", "panel", "weather", "network", "tabular", "gnn", "queue_check", "recovery", "select", "final"]
+STAGES = ["data", "panel", "weather", "network", "tabular", "gnn", "queue_check", "recovery", "select", "final",
+          *replay.STAGES]
 
 
 class Run:
@@ -313,7 +315,7 @@ def execute(cfg_path, stages=None, run_id=None) -> bool:
     for s in STAGES:
         if (stages and s not in stages) or st.done(s):
             continue
-        good = st.run(s, getattr(run, s))
+        good = st.run(s, (lambda s=s: getattr(replay, s)(run)) if s in replay.STAGES else getattr(run, s))
         ok &= good
         if not good and s in ("data", "panel", "weather"):
             break                                  # later stages cannot run without these

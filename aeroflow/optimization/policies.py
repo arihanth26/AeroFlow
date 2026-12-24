@@ -46,10 +46,33 @@ class CapacityForecast:
         return out, np.full(len(ends), 1 / len(ends))
 
 
+class RatioForecast:
+    """Capacity from a model's forecast of the ratio to nominal, made with what was known at that moment.
+
+    pred: [bin, lead] for the hub, where bin 0 is the instance start. Beyond the last lead capacity is nominal.
+    errors: optional [scenario, lead] forecast errors from validation, added to form capacity scenarios."""
+
+    def __init__(self, inst, nominal, pred, errors=None):
+        self.inst, self.nominal, self.pred, self.errors = inst, nominal, pred, errors
+
+    def __call__(self, now, T):
+        base = np.repeat(self.nominal[:, None], T, 1)
+        b = min(int(now // 30), len(self.pred) - 1)
+        r = self.pred[b]
+        if not np.isfinite(r).all():
+            return base[None], np.ones(1)
+        path = r[None] if self.errors is None else np.clip(r[None] + self.errors, .1, 1)
+        s = np.repeat(path, 2, 1)[:, :T]
+        out = np.repeat(base[None], len(s), 0)
+        out[:, self.inst.disrupted[0], :s.shape[1]] *= s
+        return out, np.full(len(s), 1 / len(s))
+
+
 class MilpController:
-    def __init__(self, inst, forecast, times, beta=0., time_limit=60., T=48, **costs):
+    def __init__(self, inst, forecast, times, beta=0., time_limit=60., T=48, weight=None, **costs):
         """costs may set cancel_cost and queue_cost of the MILP objective."""
         self.costs = costs
+        self.weight = inst.weight if weight is None else weight
         self.inst, self.forecast, self.times, self.beta = inst, forecast, times, beta
         self.time_limit, self.T = time_limit, T
         self.solves, self.plans = [], []
@@ -109,7 +132,7 @@ class MilpController:
         cap, prob = self.forecast(now, T)
         cap = cap[:, dis] * SLOT / 60
         rel = I.sched - s0 * SLOT
-        plan = recovery.solve(flights, first, rel, gap, I.next, o, d, ds, I.weight, cap, prob, fixed, q0,
+        plan = recovery.solve(flights, first, rel, gap, I.next, o, d, ds, self.weight, cap, prob, fixed, q0,
                               beta=self.beta, time_limit=self.time_limit, **self.costs)
         self.solves.append({"now": now, "scenarios": len(prob), "flights": len(flights), **plan.info})
         if not plan.info["incumbent"]:

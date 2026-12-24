@@ -28,11 +28,15 @@ def durations(mean_h: float, n: int, seed: int) -> np.ndarray:
     return np.random.default_rng(seed).lognormal(np.log(mean_h * 60) - s2 / 2, np.sqrt(s2), n)
 
 
-def build(df: pl.DataFrame, codes, nominal, airports_hit, start: np.datetime64, dur_min, factor, horizon_h):
+def build(df: pl.DataFrame, codes, nominal, airports_hit, start: np.datetime64, dur_min, factor, horizon_h,
+          include_cancelled=False, ratio=None):
+    """ratio, if given, is a [bin] share of nominal capacity per half hour from t0 for the first hub.
+
+    include_cancelled keeps flights the airlines cancelled, so a replay starts from the full timetable."""
     t0 = start - np.timedelta64(PRE_H * 60, "m")
     t1 = start + np.timedelta64(int(horizon_h * 60 + 360), "m")
     w = df.filter((pl.col("sched_dep") >= t0.item()) & (pl.col("sched_dep") < t1.item())
-                  & ~pl.col("cancelled")).sort(["sched_dep", "carrier", "number", "origin"])
+                  & (include_cancelled | ~pl.col("cancelled"))).sort(["sched_dep", "carrier", "number", "origin"])
     ix = {c: i for i, c in enumerate(codes)}
     o = w["origin"].replace_strict(ix, default=-1).to_numpy()
     d = w["dest"].replace_strict(ix, default=-1).to_numpy()
@@ -54,6 +58,12 @@ def build(df: pl.DataFrame, codes, nominal, airports_hit, start: np.datetime64, 
     hit = tuple(ix[c] for c in airports_hit)
     for a in hit:
         cap[a, a0:a1] *= factor
+    if ratio is not None:
+        r = np.repeat(ratio, 2)[:S]
+        cap[hit[0], :len(r)] = nominal[hit[0]] * r
     ids = [f"{c}{n} {a}-{b}" for c, n, a, b in zip(w["carrier"], w["number"], w["origin"], w["dest"])]
-    return Instance(o, d, sched, dur, prev, np.ones(len(sched)), cap, list(codes), turn=30.,
-                    disrupted=hit, d_start=PRE_H * 60., ids=ids)
+    has = "est_pax" in w.columns
+    pax = w["est_pax"].to_numpy() if has else None
+    return Instance(o, d, sched, dur, prev, pax / pax.mean() if has else np.ones(len(sched)), cap, list(codes),
+                    turn=30., disrupted=hit, d_start=PRE_H * 60., ids=ids, pax=pax,
+                    cargo=w["est_cargo_lb"].to_numpy() if has else None)

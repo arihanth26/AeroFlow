@@ -31,6 +31,8 @@ class Instance:
     disrupted: tuple = ()
     d_start: float = 0.0
     ids: list = field(default_factory=list)
+    pax: np.ndarray | None = None        # estimated passengers per flight
+    cargo: np.ndarray | None = None      # estimated freight and mail, pounds
 
     def __post_init__(self):
         n = len(self.sched)
@@ -271,7 +273,13 @@ def kpis(inst: Instance, r: dict, ref: dict, cancel_min: float = 240.0, airborne
     base = float(np.nansum(ref_delay * inst.weight))
     tot = float((delay[ok] * inst.weight[ok]).sum())
     cc = float(cancel_min * inst.weight[can].sum())
-    return {"flights": len(ok), "completed": int(ok.sum()), "cancelled": int(can.sum()),
+    extra = {}
+    if inst.pax is not None:
+        late = np.where(ok, delay, 0)
+        hit = can | (late >= 120)
+        extra = {"pax_delay_h": float((late * inst.pax).sum() / 60), "pax_cancelled": float(inst.pax[can].sum()),
+                 "pax_late2h": float(inst.pax[ok & (late >= 120)].sum()), "cargo_exposed_lb": float(inst.cargo[hit].sum())}
+    return extra | {"flights": len(ok), "completed": int(ok.sum()), "cancelled": int(can.sum()),
             "unfinished": int((~ok & ~can).sum()), "delay_min": tot, "excess_delay_min": tot - base, "cost_min": tot + cc + (airborne - 1) * float(r["wait"][ok, 1] @ inst.weight[ok]),
             "mean_delay": float(delay[ok].mean()) if ok.any() else 0.0,
             "p95_delay": float(np.quantile(delay[ok], .95)) if ok.any() else 0.0,
