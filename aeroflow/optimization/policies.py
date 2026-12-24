@@ -69,19 +69,26 @@ class RatioForecast:
 
 
 class MilpController:
-    def __init__(self, inst, forecast, times, beta=0., time_limit=60., T=48, weight=None, **costs):
-        """costs may set cancel_cost and queue_cost of the MILP objective."""
-        self.costs = costs
+    def __init__(self, inst, forecast, times, beta=0., time_limit=60., T=48, weight=None, scope=None, tail=False,
+                 budget=None, **costs):
+        """costs may set cancel_cost, queue_cost, quad, window and alpha of the MILP.
+
+        scope: airports whose runway the plan models, the disrupted ones by default.
+        tail: charge a cancellation for the later legs it grounds outside the window.
+        budget: most flights this controller may cancel over the whole episode, later legs included."""
+        self.costs, self.tail, self.budget = costs, tail, budget
+        self.scope = list(inst.disrupted) if scope is None else list(scope)
         self.weight = inst.weight if weight is None else weight
         self.inst, self.forecast, self.times, self.beta = inst, forecast, times, beta
         self.time_limit, self.T = time_limit, T
         self.solves, self.plans = [], []
 
-    def __call__(self, now, st) -> dict:
+    def problem(self, now, st):
+        """The MILP inputs for the current state, or None when no flight can be changed."""
         I, T = self.inst, self.T
         s0 = int(now // SLOT)
         A = len(I.airports)
-        dis = list(I.disrupted)
+        dis = self.scope
         amap = np.full(A + 1, -1)          # last entry serves index -1
         amap[dis] = np.arange(len(dis))
         o, d = amap[I.origin], amap[I.dest]
@@ -100,7 +107,7 @@ class MilpController:
                 g = I.next[g]
         flights = sorted(sel)
         if not flights:
-            return {}
+            return None
         fixed, q0 = np.zeros((len(dis), T)), np.zeros(len(dis))
         first = {}
         for f in np.nonzero(st["status"] == "queued")[0]:
@@ -132,8 +139,28 @@ class MilpController:
         cap, prob = self.forecast(now, T)
         cap = cap[:, dis] * SLOT / 60
         rel = I.sched - s0 * SLOT
-        plan = recovery.solve(flights, first, rel, gap, I.next, o, d, ds, self.weight, cap, prob, fixed, q0,
-                              beta=self.beta, time_limit=self.time_limit, **self.costs)
+        extra = {}
+        if self.tail or self.budget is not None:
+            lost, count = self.weight.astype(float).copy(), np.ones(len(o))
+            for f in flights:
+                g = I.next[f]
+                while g >= 0 and g not in sel:
+                    count[f] += 1
+                    if self.tail:
+                        lost[f] += self.weight[g]
+                    g = I.next[g]
+            extra = {"lost": lost, "count": count}
+            if self.budget is not None:
+                extra["budget"] = max(0, self.budget - int((st["status"] == "cancelled").sum()))
+        return {"flights": flights, "first": first, "sched": rel, "L_next": gap, "nxt": I.next, "o": o, "d": d, "dur_slots": ds,
+                    "weight": self.weight, "cap": cap, "prob": prob, "fixed": fixed, "q0": q0} | extra
+
+    def __call__(self, now, st) -> dict:
+        prob_in = self.problem(now, st)
+        if prob_in is None:
+            return {}
+        flights, first, prob, s0 = prob_in["flights"], prob_in["first"], prob_in["prob"], int(now // SLOT)
+        plan = recovery.solve(**prob_in, beta=self.beta, time_limit=self.time_limit, **self.costs)
         self.solves.append({"now": now, "scenarios": len(prob), "flights": len(flights), **plan.info})
         if not plan.info["incumbent"]:
             return {}
@@ -141,6 +168,13 @@ class MilpController:
         # Cancellations are irreversible, so commit only those due before the next replan.
         later = [t for t in self.times if t > now]
         firm = [f for f in plan.cancel if not later or s0 * SLOT + first[f] * SLOT < later[0]]
+        if self.budget is not None:        # the limit is strict: flights beyond it stay in the timetable
+            left, keep = prob_in["budget"], []
+            for f in firm:
+                if prob_in["count"][f] <= left:
+                    keep.append(f)
+                    left -= prob_in["count"][f]
+            firm = keep
         act = {"hold": {f: (s0 + k) * SLOT if k > first[f] else 0. for f, k in plan.slot.items()}, "cancel": firm}
         self.plans.append({"now": now, "hold": act["hold"], "cancel": act["cancel"]})
         return act

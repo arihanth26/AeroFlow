@@ -42,3 +42,17 @@ replay:                          # round two: real capacity losses and learned c
   workers: 2
   severity: {depth: 1.0, busy: 0.0, min_bins: 1}
   min_queue: 1
+phase2:
+  val_episodes: 2
+  test_hubs: 8
+  test_cap: 2
+  reps: {val: 1, search: 1, test: 1}
+  capped_limit_s: 10
+  n_scenarios: 3
+  scope: 2
+  search_rounds: 1
+  scale_episodes: 1
+  scale_airports: [1, 4]
+  scale_slots: [24]
+  scale_limit_s: 30
+  scale_workers: 2

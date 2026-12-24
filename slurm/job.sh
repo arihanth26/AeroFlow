@@ -6,7 +6,7 @@ source slurm/env.sh
 source "$AF_SCRATCH/venv/bin/activate"
 echo "job $SLURM_JOB_ID on $(hostname) at $(date -u)"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null || true
-if [[ " $* " == *" recovery "* || " $* " == *" replay_"* || $# -eq 0 ]]; then
+if [[ " $* " == *" recovery "* || " $* " == *" replay_"* || " $* " == *" p2_"* || $# -eq 0 ]]; then
   export AEROFLOW_WORKERS="$SLURM_CPUS_PER_TASK"
 fi
 # Settle the GPU job first: cancel it if it never started, or wait if it is running.

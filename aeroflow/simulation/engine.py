@@ -98,12 +98,35 @@ def greedy_downstream(inst, i, kind, asked):
     return (-inst.downstream[i], asked)
 
 
+def _at_hub(inst, i, kind):
+    return (inst.origin[i] if kind == "dep" else inst.dest[i]) in inst.disrupted
+
+
+def arrivals_first_hub(inst, i, kind, asked):
+    return arrivals_first(inst, i, kind, asked) if _at_hub(inst, i, kind) else (0, asked)
+
+
+def greedy_hub(inst, i, kind, asked):
+    return greedy_downstream(inst, i, kind, asked) if _at_hub(inst, i, kind) else (0, asked)
+
+
+def head_start(inst, i, kind, asked):
+    """Arrivals are treated as if they had asked 30 minutes earlier, so departures cannot starve."""
+    return (asked - (30. if kind == "arr" else 0.),)
+
+
+def adaptive(inst, i, kind, asked):
+    """The arrivals' head start grows by three minutes for each aircraft already in line."""
+    return (asked - (3. * len(inst.lines[inst.dest[i]]) if kind == "arr" else 0.),)
+
+
 def simulate(inst: Instance, dr: Draws, discipline=fcfs, controller=None, log=False) -> dict:
     """Run to completion. controller(now, state) may return {'hold': {i: t}, 'cancel': [i]}."""
     n = len(inst.sched)
     A = len(inst.airports)
     way = [Runway(inst.capacity[a]) for a in range(A)]
     q = [[] for _ in range(A)]
+    inst.lines = q
     busy = [False] * A
     hold = np.zeros(n)
     version = np.zeros(n, int)
@@ -226,7 +249,7 @@ def simulate(inst: Instance, dr: Draws, discipline=fcfs, controller=None, log=Fa
                     note(t, "hold", j, inst.origin[j])
                     schedule_ready(j, t)
     return {"dep": dep, "arr": arr, "status": status, "wait": wait, "qlog": qlog, "events": events,
-            "asked": asked}
+            "asked": asked, "hold": hold}
 
 
 def reference(inst: Instance, dr: Draws, nominal: np.ndarray) -> dict:

@@ -40,3 +40,16 @@ replay:                          # round two: real capacity losses and learned c
   gnn_seeds: 5
   gnn_epochs: 40
   workers: 2
+phase2:                          # hybrids, cancellation limits, duration forecasts, scope and scalability
+  val_episodes: 72
+  test_hubs: 50
+  reps: {val: 2, search: 1, test: 2}
+  capped_limit_s: 10
+  n_scenarios: 16
+  scope: 5
+  search_rounds: 3
+  scale_episodes: 4
+  scale_airports: [1, 5, 10, 20, 50]
+  scale_slots: [24, 48]
+  scale_limit_s: 300
+  scale_workers: 12

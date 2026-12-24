@@ -33,17 +33,23 @@ class Plan:
     info: dict
 
 
-def delay_cost(d):
-    return d + d * d / 480.0
+def delay_cost(d, quad=1 / 480.0):
+    return d + quad * d * d
 
 
 def solve(flights, first, sched, L_next, nxt, o, d, dur_slots, weight, cap, prob, fixed, q0,
-          window=16, cancel_cost=240., queue_cost=1.5 * SLOT, beta=0., alpha=.9, time_limit=60., gap=.01) -> Plan:
+          window=16, cancel_cost=240., queue_cost=1.5 * SLOT, beta=0., alpha=.9, time_limit=60., gap=.01,
+          quad=1 / 480.0, lost=None, count=None, budget=None) -> Plan:
     """cap: [S, A, T] movements per slot. fixed: [A, T] committed movements. first: earliest slot.
 
+    quad sets the convex part of the delay cost. The evaluation is linear, so quad=0 aligns the two.
+    lost[f] is the weight lost when f is cancelled, including later legs of the aircraft that the window
+    leaves out. count[f] is the matching number of flights. budget caps the flights cancelled in this plan;
+    a very expensive slack keeps the model feasible and is reported as budget_violation.
     nxt maps flight to its next leg, L_next to the minimum slots between the departures.
     """
     t0 = time.time()
+    lost = weight if lost is None else lost
     S, A, T = cap.shape
     pos, col = {}, 0
     for f in flights:
@@ -54,7 +60,8 @@ def solve(flights, first, sched, L_next, nxt, o, d, dur_slots, weight, cap, prob
     nx = col
     nq = S * A * T
     use_tail = beta > 0 and S > 1
-    n = nx + nq + (1 + S if use_tail else 0)
+    capped = budget is not None
+    n = nx + nq + (1 + S if use_tail else 0) + capped
     c = np.zeros(n)
     const = 0.0
     R, C, V, lo, hi = [], [], [], [], []
@@ -73,8 +80,8 @@ def solve(flights, first, sched, L_next, nxt, o, d, dur_slots, weight, cap, prob
     for f in flights:
         b, ts = pos[f]
         dl = np.maximum(0, ts * SLOT - sched[f])
-        c[b:b + len(ts)] = weight[f] * (delay_cost(dl) - cancel_cost)
-        const += weight[f] * cancel_cost
+        c[b:b + len(ts)] = weight[f] * delay_cost(dl, quad) - lost[f] * cancel_cost
+        const += lost[f] * cancel_cost
         add(b + np.arange(len(ts)), np.ones(len(ts)), 0, 1)
         for k, t in enumerate(ts):
             if o[f] >= 0:
@@ -110,6 +117,11 @@ def solve(flights, first, sched, L_next, nxt, o, d, dur_slots, weight, cap, prob
         for s in range(S):
             add(np.r_[np.arange(nx + s * A * T, nx + (s + 1) * A * T), e, e + 1 + s],
                 np.r_[np.full(A * T, queue_cost), -1., -1.], -np.inf, 0)
+    if capped:
+        k = np.ones(len(weight)) if count is None else count
+        c[n - 1] = 20 * cancel_cost
+        add(np.r_[np.arange(nx), n - 1], np.r_[np.concatenate([np.full(len(pos[f][1]), -k[f]) for f in flights]), -1.],
+            -np.inf, budget - sum(k[f] for f in flights))
     M = sparse.csr_array((np.concatenate(V), (np.concatenate(R), np.concatenate(C))), shape=(row, n))
     ub = np.full(n, np.inf)
     ub[:nx] = 1
@@ -131,4 +143,6 @@ def solve(flights, first, sched, L_next, nxt, o, d, dur_slots, weight, cap, prob
     info |= {"incumbent": True, "objective": float(res.fun + const), "gap": float(res.mip_gap or 0),
              "bound": None if bound is None else float(bound + const),
              "queue_cost": float(queue_cost * (np.repeat(prob, A * T) * res.x[nx:nx + nq]).sum())}
+    if capped:
+        info["budget_violation"] = float(res.x[n - 1])
     return Plan(slot, can, info)
