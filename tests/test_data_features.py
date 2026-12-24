@@ -4,7 +4,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from aeroflow.data import bts, fixture
+from aeroflow.data import bts, fixture, weather
 from aeroflow.features import panel as P
 from aeroflow.io import load_config
 
@@ -96,3 +96,16 @@ def test_threshold_uses_training_only(pan):
     a = P.targets(pan, H, m["train"])["threshold"].copy()
     pan2 = P.Panel(**{**pan.__dict__, "backlog": np.where(m["test"][:, None], 99, pan.backlog)})
     np.testing.assert_array_equal(a, P.targets(pan2, H, m["train"])["threshold"])
+
+
+def test_weather_parsing_and_rejection_of_web_pages(tmp_path):
+    f = tmp_path / "a.csv"
+    f.write_text('"STATION","DATE","WND","CIG","VIS","TMP"\n'
+                 '"1","2024-07-01T00:52:00","160,1,N,0046,1","22000,5,9,N","016093,5,N,5","+0256,5"\n'
+                 '"1","2024-07-01T01:52:00","999,9,9,9999,9","99999,9,9,9","999999,9,9,9","+9999,9"\n')
+    d = weather.parse(f)
+    assert d.select("wind_ms", "visibility_m", "ceiling_m", "temp_c").row(0) == (4.6, 16093., 22000., 25.6)
+    assert d.select("wind_ms", "visibility_m", "ceiling_m", "temp_c").row(1) == (None,) * 4
+    f.write_text("<!DOCTYPE html>\n")
+    with pytest.raises(ValueError, match="station file"):
+        weather.parse(f)

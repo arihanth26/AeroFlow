@@ -5,7 +5,6 @@ from functools import lru_cache
 
 import airportsdata
 
-
 MISSING = {"PBI": {"name": "Palm Beach International", "iata": "PBI", "icao": "KPBI", "lat": 26.6832,
                    "lon": -80.0956, "tz": "America/New_York"}}
 

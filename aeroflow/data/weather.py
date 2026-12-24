@@ -11,7 +11,8 @@ from . import airports
 from .download import DownloadError, fetch
 
 HISTORY = "https://www.ncei.noaa.gov/pub/data/noaa/isd-history.csv"
-HOURLY = "https://www.ncei.noaa.gov/data/global-hourly/access/{y}/{sid}.csv"
+# NCEI redirects its old hourly address to this NOAA Open Data bucket.
+HOURLY = "https://noaa-global-hourly-pds.s3.amazonaws.com/{y}/{sid}.csv"
 FIELDS = ["wind_ms", "visibility_m", "ceiling_m", "temp_c", "precip_mm"]
 
 
@@ -29,6 +30,9 @@ def stations(codes: list[str], y0: int, y1: int) -> dict[str, str]:
 
 
 def parse(path) -> pl.DataFrame:
+    with open(path, "rb") as f:
+        if b"STATION" not in f.readline():
+            raise ValueError(f"{path} is not a station file")
     d = pl.read_csv(path, infer_schema_length=0, ignore_errors=True)
     for c in ("WND", "VIS", "CIG", "TMP", "AA1"):
         if c not in d.columns:
