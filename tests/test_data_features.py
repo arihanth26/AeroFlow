@@ -104,7 +104,7 @@ def test_weather_parsing_and_rejection_of_web_pages(tmp_path):
                  '"1","2024-07-01T00:52:00","160,1,N,0046,1","22000,5,9,N","016093,5,N,5","+0256,5"\n'
                  '"1","2024-07-01T01:52:00","999,9,9,9999,9","99999,9,9,9","999999,9,9,9","+9999,9"\n')
     d = weather.parse(f)
-    assert d.select("wind_ms", "visibility_m", "ceiling_m", "temp_c").row(0) == (4.6, 16093., 22000., 25.6)
+    assert d.select("wind_ms", "visibility_m", "ceiling_m", "temp_c").row(0) == pytest.approx((4.6, 16093., 22000., 25.6))
     assert d.select("wind_ms", "visibility_m", "ceiling_m", "temp_c").row(1) == (None,) * 4
     f.write_text("<!DOCTYPE html>\n")
     with pytest.raises(ValueError, match="station file"):
