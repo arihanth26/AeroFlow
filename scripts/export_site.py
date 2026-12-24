@@ -146,8 +146,10 @@ def scenario(lf, p, nominal, dur, rc, seed, s) -> dict:
         if bad:
             raise ValueError(f"{sid} {name}: {bad}")
         queue = queue_on(r, h, np.arange(0, 60 * 24, 5.))
+        # Airports without a modeled runway have no queue: the request time is the movement time.
+        asked = np.where(np.isnan(r["asked"]), np.stack([r["dep"], r["arr"]], 1), r["asked"])
         out["policies"][name] = {
-            "asked_dep": r1(r["asked"][keep, 0]), "dep": r1(r["dep"][keep]), "asked_arr": r1(r["asked"][keep, 1]),
+            "asked_dep": r1(asked[keep, 0]), "dep": r1(r["dep"][keep]), "asked_arr": r1(asked[keep, 1]),
             "arr": r1(r["arr"][keep]), "cancelled": [k for k, i in enumerate(keep) if r["status"][i] == "cancelled"],
             "queue5": queue.tolist(), "kpis": kpis(inst, r, ref),
             "solves": [{k: v for k, v in z.items() if k not in ("message", "status")}

@@ -1,0 +1,80 @@
+# AeroFlow
+
+**Predictive and prescriptive intelligence for aviation network disruption recovery**
+
+![Disruption Lab: the same disrupted afternoon under two responses](docs/images/lab-queues.jpg)
+
+A single disruption can ripple across an entire aviation network. AeroFlow uses {{rows_m}} million real US flight records to forecast airport congestion, simulate how delay spreads, and compare ways to recover.
+
+- **Website:** <https://arihanth26.github.io/AeroFlow/>
+- **Report:** [report/report.pdf](report/report.pdf)
+
+{{status}}
+
+## What it found so far
+
+- **Lateness is inherited.** An aircraft that lands 60 to 120 minutes late leaves {{prop60}} minutes late on its next flight, on average.
+- **Optimization can help a lot.** In a simulated 60% capacity cut at Atlanta, extra delay fell from {{atl_x0}} to {{atl_x1}} hours and the longest runway queue from {{atl_q0}} to {{atl_q1}} aircraft. The price was {{atl_c}} cancelled flights.
+- **It can also backfire.** When Denver closed for only 90 minutes, the optimizer planned for a longer closure, cancelled {{den_c}} flights and cost more than doing nothing.
+
+## Four scenarios
+
+Real timetable of 14 June 2024, assumed capacity cuts, one simulated day each.
+
+{{scenario_table}}
+
+## Eleven policies on held-out disruptions
+
+{{recovery_table}}
+
+## Forecasting
+
+Mean absolute error of airport delay on July to December 2024, in minutes.
+
+{{mae_table}}
+
+## How it works
+
+```
+BTS flights + NOAA weather
+  -> half-hour airport panel, past information only
+  -> forecasts: baselines, LightGBM, graph network
+  -> discrete-event simulation of 50 runway-limited airports
+  -> rolling integer program: hold, move or cancel
+  -> every policy scored on identical flights and random draws
+  -> website, report and this README, from one set of result files
+```
+
+| Part | Where |
+|---|---|
+| Data and features | `aeroflow/data`, `aeroflow/features` |
+| Network analysis | `aeroflow/graphs` |
+| Forecasting | `aeroflow/forecasting` |
+| Queueing theory and simulator | `aeroflow/queueing`, `aeroflow/simulation` |
+| Optimization and policies | `aeroflow/optimization` |
+| Resumable runs and Slurm jobs | `aeroflow/orchestration`, `slurm` |
+| Website | `web` |
+
+## Run it
+
+```
+make setup        # Python packages
+make test         # unit and invariant tests
+make fixture      # small synthetic run, for checking the code only
+make reproduce    # full run on real data, resumes where it stopped
+make site         # refresh website data, report and README from results
+make website      # build the website (needs Node 22 or newer)
+```
+
+On a Slurm cluster, `bash slurm/preflight.sh` shows limits, `bash slurm/submit.sh` submits four jobs (one uses a GPU), and `bash slurm/cleanup.sh` deletes the data afterwards.
+
+## Limits worth knowing
+
+- Records cover domestic flights of reporting airlines. Traffic and capacity are lower bounds.
+- Queues are simulated. Disruption size, length and prices are assumptions.
+- Every flight counts equally, because passenger loads are not in the data.
+- Forecasts do not yet drive the optimizer. That link is the next step.
+
+## Sources
+
+Flights: [Bureau of Transportation Statistics](https://transtats.bts.gov/). Weather: [NOAA Integrated Surface Database](https://registry.opendata.aws/noaa-isd/). Airport coordinates: [airportsdata](https://pypi.org/project/airportsdata/). Methods and references are in the report.

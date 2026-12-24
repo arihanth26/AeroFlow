@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { mmc, runQueue } from '../src/queue.ts';
+const ref = JSON.parse(readFileSync(new URL('./reference.json', import.meta.url), 'utf8'));
+test('browser formulas equal the Python package', () => { for (const r of ref) { const v = mmc(r.lam, r.mu, r.c); assert.equal(v.stable, r.stable); if (r.stable) { assert.ok(Math.abs(v.wq! - r.Wq) < 1e-9); assert.ok(Math.abs(v.lq! - r.Lq) < 1e-9); } else assert.equal(v.wq, null); } });
+const base = { lam: 48, mu: 30, c: 2, closeAt: 120, closeFor: 0, peak: 1, order: 'fcfs' as const, horizon: 200000, seed: 5 };
+test('simulated mean wait approaches theory', () => { const j = runQueue(base), m = j.reduce((s, x) => s + x.start - x.t, 0) / j.length, th = mmc(48, 30, 2).wq! * 60; assert.ok(Math.abs(m - th) / th < .08, `${m} against ${th}`); });
+test('no service during a closure and none before arrival', () => { for (const x of runQueue({ ...base, horizon: 480, closeFor: 60 })) { assert.ok(x.start >= x.t); assert.ok(x.start < 120 || x.start >= 180); } });
+test('never more jobs in service than runways', () => { const j = runQueue({ ...base, horizon: 480, peak: 2 }); for (let t = 0; t < 600; t += 1) assert.ok(j.filter(x => x.start <= t && x.end > t).length <= 2); });

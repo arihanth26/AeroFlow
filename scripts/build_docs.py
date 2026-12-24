@@ -1,0 +1,214 @@
+"""Build report/report.pdf and README.md from web/public/data. Every number comes from those files.
+
+Usage: python scripts/build_docs.py
+Unfinished results print as "Pending". Nothing is typed in by hand.
+"""
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import matplotlib as mpl
+
+mpl.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+from aeroflow.io import read_json
+
+D, R = Path("web/public/data"), Path("report")
+EDA, NET, RES, CASES, PAR = (read_json(D / f"{n}.json") for n in ("eda", "network", "results", "cases", "pareto"))
+SC = {k: read_json(D / "scenarios" / f"{k}.json") for k in ("atl", "ord", "dfw", "den")}
+POL = {"original_fcfs": "Original schedule", "arrivals_first": "Arrivals first", "greedy_downstream": "Greedy by later legs",
+       "ration_by_schedule": "Ration by schedule", "milp_once": "Optimized once", "milp_no_forecast": "Optimized, no forecast",
+       "milp_persistence": "Optimized, persistence", "milp_historical": "Optimized, mean duration",
+       "milp_stochastic": "Optimized, scenarios", "milp_cvar": "Optimized, CVaR", "milp_oracle": "Perfect information"}
+MOD = {"historical": "Historical average", "persistence": "Persistence", "linear": "Linear", "lgbm_temporal": "LightGBM, time",
+       "lgbm_weather": "LightGBM, time and weather", "lgbm_graph": "LightGBM, with network", "gnn": "Graph network",
+       "gnn_no_edges": "Graph network, no edges"}
+HZ = {"1": "30 min", "2": "1 h", "6": "3 h", "12": "6 h"}
+C = {"original_fcfs": "#d9541e", "ration_by_schedule": "#257de0", "milp_historical": "#008a78", "no_disruption": "#7a8699"}
+LEFT = {"Response", "Event", "Service variability"}
+PENDING = "*Pending. This result appears when the held-out evaluation finishes.*"
+
+
+def n(x, d=0):
+    return f"{x:,.{d}f}"
+
+
+def table(head, rows):
+    return "\n".join(["| " + " | ".join(head) + " |", "|" + "|".join(":--" if i == 0 or h in LEFT else "--:" for i, h in enumerate(head)) + "|",
+                      *("| " + " | ".join(map(str, r)) + " |" for r in rows)])
+
+
+def figures():
+    plt.rcParams.update({"font.family": "serif", "font.size": 9, "axes.spines.top": False, "axes.spines.right": False,
+                         "axes.grid": True, "grid.color": "#e3e6ea", "axes.axisbelow": True, "figure.dpi": 150})
+    out = R / "figures"
+    out.mkdir(parents=True, exist_ok=True)
+
+    def save(f, name):
+        f.tight_layout()
+        f.savefig(out / f"{name}.pdf", metadata={"CreationDate": None})
+        plt.close(f)
+
+    f, ax = plt.subplots(1, 2, figsize=(6.8, 2.5))
+    m = EDA["monthly"]
+    x = np.arange(len(m))
+    ax[0].plot(x, [100 * v["late15"] for v in m], color="#257de0")
+    ax[0].set(ylabel="Arrivals 15+ min late, %", ylim=(0, None), xticks=x[::6], xticklabels=[v["month"] for v in m][::6])
+    p = EDA["propagation"]
+    ax[1].bar(range(len(p)), [v["mean"] for v in p], color="#257de0", width=.7)
+    ax[1].set(ylabel="Next departure delay, min", xlabel="Arrival delay of the same aircraft, min",
+              xticks=range(len(p)), xticklabels=["early"] + [f"{v['lo']}-{v['hi']}" for v in p[1:]])
+    ax[1].tick_params(axis="x", labelsize=7.5)
+    ax[1].grid(axis="x", visible=False)
+    save(f, "eda")
+
+    f, ax = plt.subplots(1, 2, figsize=(6.8, 2.6), sharey=True)
+    for a, k, t in ((ax[0], "atl", "Atlanta, 60% cut for 4 h"), (ax[1], "den", "Denver, closed for 90 min")):
+        s = SC[k]
+        x = np.arange(12 * 17) / 12
+        for q in ("no_disruption", "original_fcfs", "ration_by_schedule", "milp_historical"):
+            a.plot(x, s["policies"][q]["queue5"][:len(x)], color=C[q], lw=1.4, ls="--" if q == "no_disruption" else "-",
+                   label={"no_disruption": "No disruption", "milp_historical": "Optimized"}.get(q, POL.get(q)))
+        a.axvspan(s["disruption"][0] / 60, s["disruption"][1] / 60, color="#d9541e", alpha=.09, lw=0)
+        a.set(title=t, xlabel="Hours into the scenario")
+    ax[0].set_ylabel("Aircraft waiting")
+    ax[0].legend(frameon=False, fontsize=7.5)
+    save(f, "queues")
+
+    f, ax = plt.subplots(figsize=(4.6, 2.7))
+    pts = PAR["points"]
+    for e, lab in ((True, "Efficient"), (False, "Dominated")):
+        q = [v for v in pts if v["efficient"] == e]
+        ax.scatter([v["cancelled"] for v in q], [v["excess_delay_min"] / 60 for v in q], s=26, label=lab,
+                   facecolor="#008a78" if e else "white", edgecolor="#008a78")
+    ax.set(xlabel="Flights cancelled", ylabel="Extra delay, hours")
+    ax.legend(frameon=False)
+    save(f, "pareto")
+
+
+def scenario_table():
+    rows = []
+    for s in SC.values():
+        for p in ("original_fcfs", "ration_by_schedule", "milp_historical"):
+            v = s["policies"][p]["kpis"]
+            rows.append([s["hub"], {"original_fcfs": "Original", "ration_by_schedule": "Ration", "milp_historical": "Optimized"}[p], n(v["excess_delay_min"] / 60),
+                         n(v["cancelled"]), n(v["airborne_wait_min"] / 60), n(v["peak_queue"]),
+                         n(v["recovery_min"] / 60, 1), n(v["cost_min"] / 1000, 1)])
+    return table(["Hub", "Response", "Extra delay, h", "Cancelled", "Circling, h", "Peak queue", "Recovery, h",
+                  "Cost, k min"], rows)
+
+
+def forecast_table(target, metric, d):
+    f = RES["forecast"]
+    if not f:
+        return PENDING
+    names = [m for m in MOD if m in f["1"][target]["scores"]]
+    best = {h: min(f[h][target]["scores"][m][metric] for m in names) for h in HZ}
+
+    def cell(m, h):
+        v = f[h][target]["scores"][m][metric]
+        return f"**{n(v, d)}**" if v == best[h] else n(v, d)
+    return table(["Model", *HZ.values()], [[MOD[m], *(cell(m, h) for h in HZ)] for m in names])
+
+
+def paired_table(target, d):
+    f = RES["forecast"]
+    if not f:
+        return PENDING
+    rows = []
+    for k in f["1"][target]["paired"]:
+        a, b = k.split(" minus ")
+        rows.append([f"{MOD[a]} vs {MOD[b]}", *(
+            f"{f[h][target]['paired'][k]['diff']:+.{d}f} [{f[h][target]['paired'][k]['ci95'][0]:+.{d}f}, "
+            f"{f[h][target]['paired'][k]['ci95'][1]:+.{d}f}]" for h in HZ)])
+    return table(["Comparison", *HZ.values()], rows)
+
+
+def interval_text():
+    f = RES["forecast"]
+    if not f:
+        return PENDING
+    return "Coverage of the 90% intervals on the test period: " + ", ".join(
+        f"{n(100 * f[h]['interval90']['coverage'], 1)}% at {HZ[h]}" for h in HZ) + "."
+
+
+def recovery_table():
+    r = RES["recovery"]
+    if not r:
+        return PENDING
+    P = r["policies"]
+    return table(["Policy", "Cost change, min", "95% interval", "Cancelled", "Recovery, h", "Solve, s"], [
+        [POL[k], n(P[k]["cost_min"]["vs_original"]), f"[{n(P[k]['cost_min']['ci95'][0])}, {n(P[k]['cost_min']['ci95'][1])}]",
+         n(P[k]["cancelled"]["mean"]), n(P[k]["recovery_min"]["mean"] / 60, 1),
+         n(P[k]["solver"]["median_s"], 2) if "solver" in P[k] else "none"]
+        for k in sorted(P, key=lambda k: P[k]["cost_min"]["mean"])])
+
+
+def context():
+    q, a, d = EDA["quality"], SC["atl"], SC["den"]
+    ka, kd = a["policies"], d["policies"]
+    z = [abs(x["z"]) for x in RES["queue_check"]]
+    sol = [s for s in ka["milp_historical"]["solves"] if s["incumbent"]]
+    r = RES["recovery"]
+    wins = [k for k, s in SC.items() if s["policies"]["milp_historical"]["kpis"]["cost_min"]
+            == min(s["policies"][p]["kpis"]["cost_min"] for p in ("original_fcfs", "ration_by_schedule", "milp_historical"))]
+    ctx = {
+        "rows": n(q["rows_clean"]), "rows_m": n(q["rows_clean"] / 1e6, 1), "raw": n(q["rows_raw"]), "airports": q["airports"],
+        "dropped": q["rows_raw"] - q["rows_clean"], "cancelled": n(q["cancelled"]), "cancel_pct": n(100 * EDA["cancel_rate"], 2),
+        "late15": n(100 * EDA["late15_rate"], 1), "median": n(-EDA["quantiles"]["0.5"]), "p99": n(EDA["quantiles"]["0.99"]),
+        "mean_delay": n(EDA["mean"], 1), "recover": n(EDA["en_route_recovery_min"], 1), "edges": n(NET["edges"]),
+        "eff": n(NET["efficiency"], 3), "ncom": len(NET["communities"]),
+        "turns_m": n(sum(v["n"] for v in EDA["propagation"]) / 1e6, 1), "prop60": n(EDA["propagation"][4]["mean"]),
+        "top_traffic": ", ".join(NET["ranking"]["traffic"][:5]), "top_between": ", ".join(NET["ranking"]["betweenness"][:5]),
+        "zmax": n(max(z), 1), "atl_n": n(a["network_flights"]), "atl_cap": n(a["nominal"]), "atl_low": n(a["nominal"] * a["factor"]),
+        "atl_x0": n(ka["original_fcfs"]["kpis"]["excess_delay_min"] / 60), "atl_x1": n(ka["milp_historical"]["kpis"]["excess_delay_min"] / 60),
+        "atl_c": n(ka["milp_historical"]["kpis"]["cancelled"]), "atl_q0": n(ka["original_fcfs"]["kpis"]["peak_queue"]),
+        "atl_q1": n(ka["milp_historical"]["kpis"]["peak_queue"]), "den_c": n(kd["milp_historical"]["kpis"]["cancelled"]),
+        "den_o": n(kd["original_fcfs"]["kpis"]["cost_min"]), "den_m": n(kd["milp_historical"]["kpis"]["cost_min"]),
+        "wins": len(wins), "bin": n(max(s["binaries"] for s in sol)), "con": n(max(s["constraints"] for s in sol)),
+        "secs": n(max(s["seconds"] for s in sol), 1), "gap": n(100 * max(s["gap"] for s in sol), 2),
+        "scenario_table": scenario_table(), "mae_table": forecast_table("delay", "mae", 2),
+        "brier_table": forecast_table("congested", "brier", 4), "paired_delay": paired_table("delay", 2),
+        "paired_cong": paired_table("congested", 4), "interval": interval_text(), "recovery_table": recovery_table(),
+        "queue_table": table(["Utilization", "Service variability", "Theory, min", "Simulated, min", "Standard errors apart"], [
+            [f"{x['rho']:.0%}", "exponential" if x["scv"] == 1 else "low", n(x["theory_min"], 2), n(x["simulated_min"], 2),
+             n(abs(x["z"]), 1)] for x in RES["queue_check"]]),
+        "cases_table": table(["Day", "Event", "Flights", "Cancelled", "Share", "Mean delay, min"], [
+            [CASES[k]["day"], t, n(CASES[k]["day_flights"]), n(CASES[k]["day_cancelled"]),
+             f"{CASES[k]['day_cancelled'] / CASES[k]['day_flights']:.1%}", n(CASES[k]["day_mean_delay"])]
+            for k, t in (("notam", "FAA safety notice outage"), ("gerri", "Midwest winter storm"), ("crowdstrike", "CrowdStrike outage"))]),
+        "status": "All results below come from finished runs." if r and RES["forecast"] else
+                  "**This is a working draft.** The held-out evaluation is still running, so forecasting scores and the eleven-policy "
+                  "comparison are marked as pending. The data, network, queueing and single-scenario results are final for this version."}
+    return ctx
+
+
+def fill(text, ctx):
+    def sub(m):
+        if m[1] not in ctx:
+            raise KeyError(m[1])
+        return str(ctx[m[1]])
+    out = re.sub(r"\{\{(\w+)\}\}", sub, text)
+    if chr(0x2014) in out:
+        raise ValueError("em dash found")
+    return out
+
+
+def main():
+    ctx = context()
+    figures()
+    (R / "report.md").write_text(fill((R / "report.template.md").read_text(), ctx))
+    subprocess.run(["pandoc", "report.md", "-o", "report.pdf", "--pdf-engine=pdflatex", "-H", "preamble.tex", "--number-sections"],
+                   cwd=R, check=True)
+    shutil.copy(R / "report.pdf", "web/public/report.pdf")
+    Path("README.md").write_text(fill(Path("docs/README.template.md").read_text(), ctx))
+    print("built report and README; pending results:", not (RES["forecast"] and RES["recovery"]))
+
+
+if __name__ == "__main__":
+    main()
