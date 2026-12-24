@@ -1,0 +1,29 @@
+# Synthetic fixture run. For testing only. Never a source of published results.
+name: fixture
+seed: 7
+data:
+  source: fixture
+  start: [2023, 1]
+  end: [2023, 3]
+  n_airports: 8
+splits:
+  train_end: "2023-02-20"
+  val_end: "2023-03-10"
+horizons_bins: [2, 6]
+forecast:
+  lgbm_trials: 2
+  lgbm_rounds: 80
+  max_train_rows: 100000
+  gnn_epochs: 2
+  gnn_hidden: 16
+  gnn_patience: 2
+recovery:
+  episodes: 2
+  capacity_factors: [0.4]
+  duration_h: 3
+  horizon_h: 7
+  n_scenarios: 4
+  mc_reps: 5
+  time_limit_s: 15
+  replan_every_bins: 4
+  workers: 2

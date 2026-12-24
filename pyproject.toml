@@ -1,0 +1,14 @@
+[project]
+name = "aeroflow"
+version = "0.1.0"
+description = "Predictive and prescriptive intelligence for aviation network disruption recovery"
+requires-python = ">=3.12"
+
+[tool.setuptools.packages.find]
+include = ["aeroflow*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 125

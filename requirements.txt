@@ -1,0 +1,13 @@
+airportsdata==20261207
+lightgbm==4.7.0
+networkx==3.7
+numpy==2.5.5
+polars==2.2.0
+pyarrow==27.0.0
+pytest==9.2.0
+PyYAML==6.0.5
+ruff==0.17.8
+scikit-learn==1.10.0
+scipy==1.18.1
+torch==2.16.0
+tzdata==2026.6
