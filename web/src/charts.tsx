@@ -42,7 +42,7 @@ export function Bars({ data, f = v => fmt(v), label, max }: { data: Bar[]; f?: (
     {data.map(d => <div key={d.name} title={d.note}><span className="bn">{d.name}</span><span className="bt"><i style={{ width: `${Math.max(0, d.v / top) * 100}%`, background: d.color ?? 'var(--s2)' }} /></span><span className="bv">{f(d.v)}</span></div>)}
   </div>;
 }
-export type Dot = { x: number; y: number; name: string; color?: string; r?: number; lab?: boolean; tip?: string; hollow?: boolean };
+export type Dot = { x: number; y: number; name: string; color?: string; r?: number; lab?: boolean; text?: string; tip?: string; hollow?: boolean };
 export function Scatter({ data, xName, yName, h = 320, fx = v => fmt(v), fy = v => fmt(v), pick, picked }: { data: Dot[]; xName: string; yName: string; h?: number; fx?: (v: number) => string; fy?: (v: number) => string; pick?: (n: string) => void; picked?: string }) {
   const [ref, w] = useWidth(), [hov, set] = useState<Dot | null>(null), id = useId(), L = 58, R = 18, T = 14, B = 42;
   const ext = (k: 'x' | 'y') => { const v = data.map(d => d[k]), a = Math.min(...v), b = Math.max(...v), p = (b - a) * .06 || 1; return [Math.max(a >= 0 ? 0 : -Infinity, a - p), b + p]; };
@@ -54,7 +54,7 @@ export function Scatter({ data, xName, yName, h = 320, fx = v => fmt(v), fy = v 
     <text x={(L + w - R) / 2} y={h - 5} textAnchor="middle" className="axis">{xName}</text>
     {data.map(d => <g key={d.name} onPointerEnter={() => set(d)} onPointerLeave={() => set(null)} onClick={() => pick?.(d.name)} tabIndex={pick ? 0 : undefined} role={pick ? 'button' : undefined} aria-label={pick ? d.tip ?? d.name : undefined} onKeyDown={e => e.key === 'Enter' && pick?.(d.name)} style={{ cursor: pick ? 'pointer' : 'default' }}>
       <circle cx={X(d.x)} cy={Y(d.y)} r={14} fill="transparent" /><circle cx={X(d.x)} cy={Y(d.y)} r={picked === d.name ? 8 : d.r ?? 5} fill={d.hollow ? 'var(--bg1)' : d.color ?? 'var(--s2)'} stroke={d.hollow ? d.color ?? 'var(--s2)' : 'var(--bg1)'} strokeWidth={2} />
-      {(d.lab || picked === d.name) && <text x={X(d.x) + (X(d.x) > w - 80 ? -10 : 10)} textAnchor={X(d.x) > w - 80 ? 'end' : 'start'} y={Y(d.y) + 4} className="dl">{d.name}</text>}</g>)}
+      {(d.lab || picked === d.name) && <text x={X(d.x) + (X(d.x) > w - 80 ? -10 : 10)} textAnchor={X(d.x) > w - 80 ? 'end' : 'start'} y={Y(d.y) + 4} className="dl">{d.text ?? d.name}</text>}</g>)}
   </svg>{hov && <div className="tip" style={{ left: Math.min(w - 200, X(hov.x) + 14), top: Math.max(0, Y(hov.y) - 34) }}><b>{hov.name}</b><span>{hov.tip ?? `${fx(hov.x)}, ${fy(hov.y)}`}</span></div>}</div>
     <figcaption>{yName}</figcaption></figure>;
 }

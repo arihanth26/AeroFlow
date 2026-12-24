@@ -19,18 +19,18 @@ export type Network = { airports: Record<string, Airport>; routes: [string, stri
 export type Eda = any; export type Results = any; export type Cases = Record<string, any>;
 
 export const POLICY: Record<string, { name: string; short: string; color: string; what: string }> = {
-  no_disruption: { name: 'No disruption', short: 'Undisrupted', color: '#8a9bb8', what: 'The same flights with full runway capacity.' },
-  original_fcfs: { name: 'Original schedule', short: 'Original', color: '#e76624', what: 'Every flight pushes back when ready and queues, first come, first served.' },
-  ration_by_schedule: { name: 'Ration by schedule', short: 'Ration', color: '#338ced', what: 'Flights are held at the gate and given runway slots in schedule order.' },
-  milp_historical: { name: 'Optimized plan', short: 'Optimized', color: '#00a888', what: 'An integer program holds or cancels flights, replanning every two hours.' },
-  arrivals_first: { name: 'Arrivals first', short: 'Arrivals first', color: '#8a9bb8', what: 'Landings always go before takeoffs.' },
-  greedy_downstream: { name: 'Greedy by later legs', short: 'Greedy', color: '#8a9bb8', what: 'Aircraft with the most flights left today go first.' },
-  milp_once: { name: 'Optimized once', short: 'One plan', color: '#8a9bb8', what: 'The integer program, solved once and never revised.' },
-  milp_no_forecast: { name: 'Optimized, no forecast', short: 'No forecast', color: '#8a9bb8', what: 'Assumes capacity returns at once.' },
-  milp_persistence: { name: 'Optimized, persistence', short: 'Persistence', color: '#8a9bb8', what: 'Assumes the cut never ends.' },
-  milp_stochastic: { name: 'Optimized over scenarios', short: 'Stochastic', color: '#8a9bb8', what: 'Plans against many possible end times.' },
-  milp_cvar: { name: 'Optimized, risk averse', short: 'CVaR', color: '#8a9bb8', what: 'Plans against the worst tenth of end times.' },
-  milp_oracle: { name: 'Perfect information', short: 'Oracle', color: '#8a9bb8', what: 'Knows the true end time. A benchmark, not a usable policy.' },
+  no_disruption: { name: 'No disruption', short: 'Normal day', color: '#8a9bb8', what: 'The same flights with full runway capacity.' },
+  original_fcfs: { name: 'Original schedule', short: 'Original', color: '#e76624', what: 'Every flight leaves the gate when ready and waits its turn. Nobody intervenes.' },
+  ration_by_schedule: { name: 'Allocate slots by scheduled order', short: 'Scheduled order', color: '#338ced', what: 'Flights wait at the gate and get runway slots in timetable order.' },
+  milp_historical: { name: 'Optimized plan', short: 'Optimized', color: '#00a888', what: 'Optimization using the expected disruption duration. It holds or cancels flights and replans every two hours.' },
+  arrivals_first: { name: 'Landings before takeoffs', short: 'Landings first', color: '#8a9bb8', what: 'A simple rule at every airport. No planning.' },
+  greedy_downstream: { name: 'Busiest aircraft first', short: 'Busiest first', color: '#8a9bb8', what: 'Aircraft with the most flights left today go first.' },
+  milp_once: { name: 'Optimization, planned once', short: 'One plan', color: '#8a9bb8', what: 'Solved once at the start and never revised.' },
+  milp_no_forecast: { name: 'Optimization, no forecast', short: 'No forecast', color: '#8a9bb8', what: 'Assumes capacity returns at once.' },
+  milp_persistence: { name: 'Optimization, current conditions continue', short: 'Conditions continue', color: '#8a9bb8', what: 'Assumes the capacity cut never ends.' },
+  milp_stochastic: { name: 'Optimization over many possible durations', short: 'Many durations', color: '#8a9bb8', what: 'Plans against many possible end times at once.' },
+  milp_cvar: { name: 'Risk-averse optimization', short: 'Risk averse', color: '#8a9bb8', what: 'Plans against the worst tenth of possible end times.' },
+  milp_oracle: { name: 'Perfect-information benchmark', short: 'Perfect information', color: '#8a9bb8', what: 'Knows the true end time. A benchmark, not a usable policy.' },
 };
 
 const cache = new Map<string, Promise<any>>();
@@ -47,8 +47,12 @@ export function useData<T>(file: string): { data?: T; error?: string } {
   return s.file === file ? s : {};
 }
 export const fmt = (n: number, d = 0) => n.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
-export const hm = (min: number) => { const h = Math.floor(min / 60), m = Math.round(min % 60); return h ? `${h} h ${m} min` : `${m} min`; };
-export const clock = (sc: Scenario, t: number) => new Date(Date.parse(sc.start_utc + 'Z') + t * 6e4).toISOString().slice(11, 16) + ' UTC';
+export const hm = (min: number) => { const v = Math.round(min), h = Math.floor(v / 60), m = v % 60; return h && m ? `${h} h ${m} min` : h ? `${h} h` : `${m} min`; };
+const ZONE: Record<string, [string, string]> = { atl: ['America/New_York', 'Atlanta'], ord: ['America/Chicago', 'Chicago'], dfw: ['America/Chicago', 'Dallas'], den: ['America/Denver', 'Denver'] };
+export const city = (sc: Scenario) => ZONE[sc.id]?.[1] ?? sc.hub;
+const local = (sc: Scenario, t: number, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: ZONE[sc.id]?.[0] ?? 'UTC', ...o }).format(Date.parse(sc.start_utc + 'Z') + t * 6e4);
+/** Local time at the disrupted airport. Minutes after midnight are marked as the next day. */
+export const clock = (sc: Scenario, t: number) => local(sc, t, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) + (local(sc, t, { day: 'numeric' }) !== local(sc, 0, { day: 'numeric' }) ? ' next day' : '');
 
 export type Phase = 'cancelled' | 'scheduled' | 'held' | 'dep_queue' | 'airborne' | 'arr_queue' | 'landed';
 /** State of flight i at minute t, read only from recorded simulation times. */
