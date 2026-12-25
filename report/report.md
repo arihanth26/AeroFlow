@@ -166,7 +166,7 @@ Each scenario uses the real timetable of 14 June 2024 with an assumed capacity c
 
 ![Aircraft waiting for the hub runway. The shaded band is the capacity cut.](figures/queues.pdf)
 
-| Hub | Response | Extra delay, h | Cancelled | Circling, h | Peak queue | Recovery, h | Cost, k min |
+| Hub | Response | Extra delay, h | Cancelled, flights | Circling, h | Peak queue, aircraft | Recovery, h | Cost, k min |
 |:--|:--|--:|--:|--:|--:|--:|--:|
 | ATL | Original | 1,473 | 0 | 1,059 | 179 | 10.6 | 286.5 |
 | ATL | Ration | 1,524 | 0 | 794 | 57 | 11.2 | 273.7 |
@@ -193,7 +193,7 @@ Solving the Atlanta scenario 21 times with different prices on cancellations and
 
 Change in total cost against the original schedule, averaged over held-out disruptions, with 95% intervals that resample whole disruptions:
 
-| Policy | Cost change, min | 95% interval | Cancelled | Recovery, h | Solve, s |
+| Policy | Cost change, min | 95% interval, min | Cancelled, flights | Recovery, h | Solve, s |
 |:--|--:|--:|--:|--:|--:|
 | Arrivals first | -33,594 | [-37,967, -29,241] | 0 | 10.7 | none |
 | Perfect information | -29,176 | [-41,167, -18,536] | 101 | 7.6 | 1.62 |

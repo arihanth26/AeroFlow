@@ -68,6 +68,14 @@ def test_cancelled_passengers_are_not_already_in_delay_hours():
     assert k["pax_delay_h"] == 200 and k["pax_cancelled"] == 50
 
 
+def test_strategy_costs_agree_with_the_comparisons():
+    x = json.loads((D / "economic_impact.json").read_text())
+    s = x["strategies"]
+    for c in x["comparisons"]:
+        assert s[c["baseline"]]["cost_usd"] - s[c["optimized"]]["cost_usd"] == pytest.approx(c["net_usd"])
+    assert s["original_fcfs"]["vs_original_usd"] == 0 and s["arrivals_first"]["vs_original_usd"] > 0
+
+
 def test_published_file_matches_the_results():
     x, raw = json.loads((D / "economic_impact.json").read_text()), json.loads((D / "results.json").read_text())["replay"]
     assert x == E.report(raw, x["dataset"])

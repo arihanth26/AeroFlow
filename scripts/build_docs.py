@@ -100,7 +100,7 @@ def scenario_table():
             rows.append([s["hub"], {"original_fcfs": "Original", "ration_by_schedule": "Ration", "milp_historical": "Optimized"}[p], n(v["excess_delay_min"] / 60),
                          n(v["cancelled"]), n(v["airborne_wait_min"] / 60), n(v["peak_queue"]),
                          n(v["recovery_min"] / 60, 1), n(v["cost_min"] / 1000, 1)])
-    return table(["Hub", "Response", "Extra delay, h", "Cancelled", "Circling, h", "Peak queue", "Recovery, h",
+    return table(["Hub", "Response", "Extra delay, h", "Cancelled, flights", "Circling, h", "Peak queue, aircraft", "Recovery, h",
                   "Cost, k min"], rows)
 
 
@@ -143,7 +143,7 @@ def recovery_table():
     if not r:
         return PENDING
     P = r["policies"]
-    return table(["Policy", "Cost change, min", "95% interval", "Cancelled", "Recovery, h", "Solve, s"], [
+    return table(["Policy", "Cost change, min", "95% interval, min", "Cancelled, flights", "Recovery, h", "Solve, s"], [
         [POL[k], n(P[k]["cost_min"]["vs_original"]), f"[{n(P[k]['cost_min']['ci95'][0])}, {n(P[k]['cost_min']['ci95'][1])}]",
          n(P[k]["cancelled"]["mean"]), n(P[k]["recovery_min"]["mean"] / 60, 1),
          n(P[k]["solver"]["median_s"], 2) if "solver" in P[k] else "none"]
@@ -163,6 +163,18 @@ def replay_table():
         [RP[k], n(v["cost_min"]["mean"] / 1000, 1), n(v["cost_min"]["vs_original"] / 1000, 1),
          f"[{n(v['cost_min']['ci95'][0] / 1000, 1)}, {n(v['cost_min']['ci95'][1] / 1000, 1)}]", n(v["cancelled"]["mean"]),
          n(v["pax_delay_h"]["mean"] / 1000), n(v["pax_cancelled"]["mean"])]
+        for k, v in sorted(P.items(), key=lambda x: x[1]["cost_min"]["mean"])])
+
+
+def replay_table_usd():
+    """README version: one row per plan, with the passenger time cost in dollars."""
+    P, S = RES["replay"]["policies"], ECO["strategies"]
+    return table(["Plan", "Combined cost, thousand delay min", "Change", "Flights cancelled", "Passenger delay, thousand h", "Passengers cancelled",
+                  "Passenger time cost, million USD", "Change, million USD"], [
+        [f"**{RP[k]}**" if k == "opt_gnn" else RP[k], n(v["cost_min"]["mean"] / 1000, 1),
+         "baseline" if k == "original_fcfs" else f"{100 * v['cost_min']['vs_original'] / P['original_fcfs']['cost_min']['mean']:.1f}%",
+         n(v["cancelled"]["mean"]), n(v["pax_delay_h"]["mean"] / 1000), n(v["pax_cancelled"]["mean"]), n(S[k]["cost_usd"] / 1e6, 2),
+         "baseline" if k == "original_fcfs" else f"{S[k]['vs_original_usd'] / 1e6:+.2f}"]
         for k, v in sorted(P.items(), key=lambda x: x[1]["cost_min"]["mean"])])
 
 
@@ -213,7 +225,7 @@ def economic_context():
         "ec_dh": n(c["delay_hours_avoided"]), "ec_dn": n(c["extra_cancelled_movements"]), "ec_t": n(ECO["cancellation_burden_h"]),
         "ec_v": f"\\${v['central']:.2f}", "ec_lo": f"\\${v['low']:.2f}", "ec_hi": f"\\${v['high']:.2f}", "ec_year": ECO["price_year"],
         "ec_even": n(c["break_even_h"], 1) if c["break_even_h"] else "no threshold", "ec_url": s["url"],
-        "ec_hb": n(c["passenger_delay_h"]["baseline"]), "ec_ho": n(c["passenger_delay_h"]["optimized"]),
+        "rp_usd": replay_table_usd(), "ec_rule": usd(abs(ECO["strategies"]["arrivals_first"]["vs_original_usd"])), "ec_hb": n(c["passenger_delay_h"]["baseline"]), "ec_ho": n(c["passenger_delay_h"]["optimized"]),
         "ec_nb": n(c["cancelled_movements"]["baseline"]), "ec_no": n(c["cancelled_movements"]["optimized"]),
         "ec_h07": c["at_published_delays"][0]["hours"], "ec_h08": n(c["at_published_delays"][1]["hours"], 1), "ec_hd": c["at_published_delays"][2]["hours"],
         "ec_n07": usd(m[0]), "ec_n08": usd(m[1]), "ec_nd": usd(m[2]),

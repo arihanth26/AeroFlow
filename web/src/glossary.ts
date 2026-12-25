@@ -47,6 +47,7 @@ export const TERMS = {
   montecarlo: ['Random draws', 'Repeated simulations with small random differences, shared by every plan so the comparison is fair.'],
   econ_time: ['Estimated passenger time value', 'Uses FAA guidance, in 2023 dollars, and an assumed cancellation burden. Actual financial impacts may differ.'],
   econ_gross: ['Gross passenger time benefit', 'Hours of delay avoided on flights that operated, times the FAA value of an hour.'],
+  econ_cost: ['Estimated passenger disruption cost', 'Passenger delay hours, plus 4 assumed hours per cancelled passenger, at the FAA value of $60.22 an hour, in 2023 dollars.'],
   econ_burden: ['Estimated cancellation burden', 'Extra cancelled passengers, times the hours each is assumed to lose, times the FAA value of an hour.'],
   forecast_cost: ['Decision cost', 'What happens when the optimizer acts on this forecast. A more accurate forecast is not always a more useful one.'],
 } as const;

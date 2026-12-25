@@ -1,5 +1,5 @@
 {
-  "methodology_version": "1.0",
+  "methodology_version": "1.1",
   "dataset": {
     "source": "web/public/data/results.json, replay",
     "record": "report/results/replay_run.jsonl",
@@ -510,5 +510,59 @@
         }
       ]
     }
-  ]
+  ],
+  "strategies": {
+    "arrivals_first": {
+      "cost_usd": 27044681.56,
+      "vs_original_usd": 652784.8000000007
+    },
+    "opt_climatology": {
+      "cost_usd": 23418811.272,
+      "vs_original_usd": -2973085.487999998
+    },
+    "opt_fcfs_climatology": {
+      "cost_usd": 22856657.572,
+      "vs_original_usd": -3535239.1879999973
+    },
+    "opt_gnn": {
+      "cost_usd": 22486702.023999996,
+      "vs_original_usd": -3905194.7360000014
+    },
+    "opt_gnn_no_edges": {
+      "cost_usd": 22560555.832000002,
+      "vs_original_usd": -3831340.9279999956
+    },
+    "opt_gnn_scenarios": {
+      "cost_usd": 22472574.412,
+      "vs_original_usd": -3919322.3479999974
+    },
+    "opt_lgbm_graph": {
+      "cost_usd": 22503045.732,
+      "vs_original_usd": -3888851.027999997
+    },
+    "opt_lgbm_local": {
+      "cost_usd": 22521665.756,
+      "vs_original_usd": -3870231.003999997
+    },
+    "opt_none": {
+      "cost_usd": 24332394.4392,
+      "vs_original_usd": -2059502.320799999
+    },
+    "opt_oracle": {
+      "cost_usd": 20906396.740000002,
+      "vs_original_usd": -5485500.019999996
+    },
+    "opt_persistence": {
+      "cost_usd": 23842495.104,
+      "vs_original_usd": -2549401.6559999995
+    },
+    "opt_unweighted_gnn": {
+      "cost_usd": 23045555.668,
+      "vs_original_usd": -3346341.0919999965
+    },
+    "original_fcfs": {
+      "cost_usd": 26391896.759999998,
+      "vs_original_usd": 0.0
+    }
+  }
 }

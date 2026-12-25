@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import math
 
-VERSION = "1.0"
+VERSION = "1.1"
 VALUES = {"low": 49.73, "central": 60.22, "high": 74.53}      # USD per passenger-hour, from SOURCE
 BURDEN_H = 4.0                                                # ASSUMED, equal to the optimizer's 240 delay minutes
 BURDENS_H = (2, 4, 6, 8, 10, 12)
@@ -68,6 +68,15 @@ def sensitivity(h_base, h_opt, n_base, n_opt) -> list[dict]:
             for t in BURDENS_H]
 
 
+def by_strategy(policies, baseline="original_fcfs") -> dict:
+    """Passenger time cost of each strategy, and its change from the baseline. Lower is better.
+
+    cost = V * (H + T * N). It includes the ordinary delay of the day, so only differences measure a strategy."""
+    def cost(p):
+        return -impact(0, policies[p]["pax_delay_h"]["mean"], 0, policies[p]["pax_cancelled"]["mean"])["net_usd"]
+    return {p: {"cost_usd": cost(p), "vs_original_usd": cost(p) - cost(baseline)} for p in policies}
+
+
 def report(replay: dict, dataset: dict) -> dict:
     """The one file behind every dollar figure, computed from the published replay averages."""
     P, out = replay["policies"], []
@@ -79,4 +88,4 @@ def report(replay: dict, dataset: dict) -> dict:
     return {"methodology_version": VERSION, "dataset": dataset, "events": replay["episodes"], "days": replay["days"],
             "replications": replay["replications"], "unit": "USD per disruption event, average", "price_year": SOURCE["price_year"],
             "value_of_time": VALUES | {"unit": SOURCE["unit"]}, "cancellation_burden_h": BURDEN_H, "source": SOURCE,
-            "limitations": LIMITS, "comparisons": out}
+            "limitations": LIMITS, "comparisons": out, "strategies": by_strategy(P)}
