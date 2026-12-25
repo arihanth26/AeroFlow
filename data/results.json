@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-24T16:58:46+00:00",
+  "generated": "2026-12-25T02:50:38+00:00",
   "config": {
     "name": "full",
     "seed": 20261224,
@@ -46,6 +46,52 @@
       "time_limit_s": 60,
       "replan_every_bins": 4,
       "workers": 8
+    },
+    "replay": {
+      "hubs": 15,
+      "episodes_val": 80,
+      "episodes_test": 120,
+      "horizon_h": 10,
+      "replan_h": 2,
+      "mc_reps": 3,
+      "n_scenarios": 8,
+      "queue_prices": [
+        1.0,
+        1.5,
+        2.0,
+        3.0
+      ],
+      "time_limit_s": 30,
+      "gnn_seeds": 5,
+      "gnn_epochs": 40,
+      "workers": 2
+    },
+    "phase2": {
+      "val_episodes": 72,
+      "test_hubs": 50,
+      "reps": {
+        "val": 2,
+        "search": 1,
+        "test": 2
+      },
+      "capped_limit_s": 10,
+      "n_scenarios": 16,
+      "scope": 5,
+      "search_rounds": 3,
+      "scale_episodes": 4,
+      "scale_airports": [
+        1,
+        5,
+        10,
+        20,
+        50
+      ],
+      "scale_slots": [
+        24,
+        48
+      ],
+      "scale_limit_s": 300,
+      "scale_workers": 12
     }
   },
   "forecast": {
@@ -2116,6 +2162,1720 @@
     },
     "episodes": 24,
     "shared_replications": 4
+  },
+  "replay": {
+    "policies": {
+      "arrivals_first": {
+        "cost_min": {
+          "mean": 241391.0,
+          "vs_original": -51379.0,
+          "ci95": [
+            -59224.8,
+            -43327.9
+          ]
+        },
+        "excess_delay_min": {
+          "mean": 87621.5,
+          "vs_original": 5400.5,
+          "ci95": [
+            2835.11,
+            8438.35
+          ]
+        },
+        "cancelled": {
+          "mean": 0.0,
+          "vs_original": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "airborne_wait_min": {
+          "mean": 16565.9,
+          "vs_original": -55459.6,
+          "ci95": [
+            -65684.2,
+            -45599.0
+          ]
+        },
+        "recovery_min": {
+          "mean": 732.467,
+          "vs_original": 4.48333,
+          "ci95": [
+            -6.33358,
+            20.0186
+          ]
+        },
+        "p95_wait": {
+          "mean": 25.9906,
+          "vs_original": -3.58766,
+          "ci95": [
+            -8.7918,
+            1.62447
+          ]
+        },
+        "pax_delay_h": {
+          "mean": 449098.0,
+          "vs_original": 10840.7,
+          "ci95": [
+            5654.92,
+            17033.2
+          ]
+        },
+        "pax_cancelled": {
+          "mean": 0.0,
+          "vs_original": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "pax_late2h": {
+          "mean": 33343.6,
+          "vs_original": 720.075,
+          "ci95": [
+            -2064.54,
+            3402.68
+          ]
+        },
+        "cargo_exposed_lb": {
+          "mean": 37662.9,
+          "vs_original": -1029.27,
+          "ci95": [
+            -4960.38,
+            3507.86
+          ]
+        }
+      },
+      "opt_climatology": {
+        "cost_min": {
+          "mean": 210599.0,
+          "vs_original": -82171.1,
+          "ci95": [
+            -105619.0,
+            -58260.5
+          ]
+        },
+        "excess_delay_min": {
+          "mean": 36013.8,
+          "vs_original": -46207.2,
+          "ci95": [
+            -63178.9,
+            -28857.2
+          ]
+        },
+        "cancelled": {
+          "mean": 109.433,
+          "vs_original": 109.433,
+          "ci95": [
+            87.9763,
+            130.644
+          ]
+        },
+        "airborne_wait_min": {
+          "mean": 15776.1,
+          "vs_original": -56249.4,
+          "ci95": [
+            -66402.9,
+            -46474.6
+          ]
+        },
+        "recovery_min": {
+          "mean": 644.05,
+          "vs_original": -83.9333,
+          "ci95": [
+            -111.414,
+            -59.9996
+          ]
+        },
+        "p95_wait": {
+          "mean": 23.3324,
+          "vs_original": -6.24591,
+          "ci95": [
+            -11.6704,
+            -0.874198
+          ]
+        },
+        "pax_delay_h": {
+          "mean": 346010.0,
+          "vs_original": -92247.7,
+          "ci95": [
+            -126258.0,
+            -57093.7
+          ]
+        },
+        "pax_cancelled": {
+          "mean": 10719.4,
+          "vs_original": 10719.4,
+          "ci95": [
+            8445.93,
+            12844.7
+          ]
+        },
+        "pax_late2h": {
+          "mean": 16262.6,
+          "vs_original": -16360.9,
+          "ci95": [
+            -22915.4,
+            -9584.53
+          ]
+        },
+        "cargo_exposed_lb": {
+          "mean": 27123.0,
+          "vs_original": -11569.2,
+          "ci95": [
+            -18562.1,
+            -4690.35
+          ]
+        },
+        "solver": {
+          "solves": 1500,
+          "median_s": 0.520844,
+          "max_s": 30.0707,
+          "no_incumbent": 0
+        }
+      },
+      "opt_fcfs_climatology": {
+        "cost_min": {
+          "mean": 246613.0,
+          "vs_original": -46157.2,
+          "ci95": [
+            -65770.0,
+            -25987.8
+          ]
+        },
+        "excess_delay_min": {
+          "mean": 31218.2,
+          "vs_original": -51002.8,
+          "ci95": [
+            -69646.0,
+            -32208.4
+          ]
+        },
+        "cancelled": {
+          "mean": 111.347,
+          "vs_original": 111.347,
+          "ci95": [
+            90.2194,
+            132.454
+          ]
+        },
+        "airborne_wait_min": {
+          "mean": 55497.5,
+          "vs_original": -16528.0,
+          "ci95": [
+            -20929.3,
+            -11882.7
+          ]
+        },
+        "recovery_min": {
+          "mean": 642.733,
+          "vs_original": -85.25,
+          "ci95": [
+            -113.742,
+            -61.1
+          ]
+        },
+        "p95_wait": {
+          "mean": 18.9535,
+          "vs_original": -10.6247,
+          "ci95": [
+            -15.7368,
+            -5.5739
+          ]
+        },
+        "pax_delay_h": {
+          "mean": 336393.0,
+          "vs_original": -101865.0,
+          "ci95": [
+            -139496.0,
+            -63522.4
+          ]
+        },
+        "pax_cancelled": {
+          "mean": 10789.9,
+          "vs_original": 10789.9,
+          "ci95": [
+            8611.02,
+            12853.8
+          ]
+        },
+        "pax_late2h": {
+          "mean": 11654.6,
+          "vs_original": -20968.9,
+          "ci95": [
+            -28454.2,
+            -13618.7
+          ]
+        },
+        "cargo_exposed_lb": {
+          "mean": 21534.8,
+          "vs_original": -17157.4,
+          "ci95": [
+            -26459.5,
+            -8436.67
+          ]
+        },
+        "solver": {
+          "solves": 1500,
+          "median_s": 0.526729,
+          "max_s": 30.0988,
+          "no_incumbent": 0
+        }
+      },
+      "opt_gnn": {
+        "cost_min": {
+          "mean": 202261.0,
+          "vs_original": -90509.2,
+          "ci95": [
+            -117030.0,
+            -63896.0
+          ]
+        },
+        "excess_delay_min": {
+          "mean": 20500.9,
+          "vs_original": -61720.1,
+          "ci95": [
+            -82905.0,
+            -39576.8
+          ]
+        },
+        "cancelled": {
+          "mean": 155.573,
+          "vs_original": 155.573,
+          "ci95": [
+            126.765,
+            183.655
+          ]
+        },
+        "airborne_wait_min": {
+          "mean": 15056.8,
+          "vs_original": -56968.7,
+          "ci95": [
+            -67037.4,
+            -47296.5
+          ]
+        },
+        "recovery_min": {
+          "mean": 588.633,
+          "vs_original": -139.35,
+          "ci95": [
+            -174.643,
+            -105.38
+          ]
+        },
+        "p95_wait": {
+          "mean": 22.2372,
+          "vs_original": -7.34102,
+          "ci95": [
+            -12.9239,
+            -1.71761
+          ]
+        },
+        "pax_delay_h": {
+          "mean": 314892.0,
+          "vs_original": -123365.0,
+          "ci95": [
+            -166532.0,
+            -78484.8
+          ]
+        },
+        "pax_cancelled": {
+          "mean": 14629.3,
+          "vs_original": 14629.3,
+          "ci95": [
+            11628.4,
+            17416.3
+          ]
+        },
+        "pax_late2h": {
+          "mean": 8354.26,
+          "vs_original": -24269.2,
+          "ci95": [
+            -33052.8,
+            -15011.9
+          ]
+        },
+        "cargo_exposed_lb": {
+          "mean": 20694.8,
+          "vs_original": -17997.4,
+          "ci95": [
+            -27669.9,
+            -8553.39
+          ]
+        },
+        "solver": {
+          "solves": 1500,
+          "median_s": 0.554604,
+          "max_s": 49.1847,
+          "no_incumbent": 0
+        }
+      },
+      "opt_gnn_no_edges": {
+        "cost_min": {
+          "mean": 202907.0,
+          "vs_original": -89863.6,
+          "ci95": [
+            -116526.0,
+            -63113.0
+          ]
+        },
+        "excess_delay_min": {
+          "mean": 19578.4,
+          "vs_original": -62642.6,
+          "ci95": [
+            -84737.4,
+            -39659.1
+          ]
+        },
+        "cancelled": {
+          "mean": 162.257,
+          "vs_original": 162.257,
+          "ci95": [
+            130.764,
+            193.626
+          ]
+        },
+        "airborne_wait_min": {
+          "mean": 15081.9,
+          "vs_original": -56943.6,
+          "ci95": [
+            -67005.7,
+            -47269.0
+          ]
+        },
+        "recovery_min": {
+          "mean": 589.017,
+          "vs_original": -138.967,
+          "ci95": [
+            -175.563,
+            -103.728
+          ]
+        },
+        "p95_wait": {
+          "mean": 22.1575,
+          "vs_original": -7.42075,
+          "ci95": [
+            -13.0233,
+            -1.77575
+          ]
+        },
+        "pax_delay_h": {
+          "mean": 313018.0,
+          "vs_original": -125240.0,
+          "ci95": [
+            -169960.0,
+            -78518.4
+          ]
+        },
+        "pax_cancelled": {
+          "mean": 15404.4,
+          "vs_original": 15404.4,
+          "ci95": [
+            12045.8,
+            18538.2
+          ]
+        },
+        "pax_late2h": {
+          "mean": 8029.53,
+          "vs_original": -24594.0,
+          "ci95": [
+            -33904.4,
+            -14966.7
+          ]
+        },
+        "cargo_exposed_lb": {
+          "mean": 20777.6,
+          "vs_original": -17914.6,
+          "ci95": [
+            -28205.1,
+            -7943.78
+          ]
+        },
+        "solver": {
+          "solves": 1500,
+          "median_s": 0.509634,
+          "max_s": 30.1074,
+          "no_incumbent": 0
+        }
+      },
+      "opt_gnn_scenarios": {
+        "cost_min": {
+          "mean": 202173.0,
+          "vs_original": -90597.3,
+          "ci95": [
+            -116936.0,
+            -64148.3
+          ]
+        },
+        "excess_delay_min": {
+          "mean": 21021.7,
+          "vs_original": -61199.3,
+          "ci95": [
+            -82262.7,
+            -39192.8
+          ]
+        },
+        "cancelled": {
+          "mean": 153.37,
+          "vs_original": 153.37,
+          "ci95": [
+            125.088,
+            181.289
+          ]
+        },
+        "airborne_wait_min": {
+          "mean": 15082.5,
+          "vs_original": -56943.0,
+          "ci95": [
+            -67011.7,
+            -47263.1
+          ]
+        },
+        "recovery_min": {
+          "mean": 586.767,
+          "vs_original": -141.217,
+          "ci95": [
+            -176.63,
+            -108.242
+          ]
+        },
+        "p95_wait": {
+          "mean": 22.3144,
+          "vs_original": -7.26386,
+          "ci95": [
+            -12.8433,
+            -1.68022
+          ]
+        },
+        "pax_delay_h": {
+          "mean": 315941.0,
+          "vs_original": -122317.0,
+          "ci95": [
+            -165111.0,
+            -77841.0
+          ]
+        },
+        "pax_cancelled": {
+          "mean": 14308.4,
+          "vs_original": 14308.4,
+          "ci95": [
+            11323.4,
+            17044.8
+          ]
+        },
+        "pax_late2h": {
+          "mean": 8578.54,
+          "vs_original": -24045.0,
+          "ci95": [
+            -32721.7,
+            -14928.4
+          ]
+        },
+        "cargo_exposed_lb": {
+          "mean": 20649.9,
+          "vs_original": -18042.3,
+          "ci95": [
+            -27580.3,
+            -8720.63
+          ]
+        },
+        "solver": {
+          "solves": 1500,
+          "median_s": 0.690919,
+          "max_s": 11.8682,
+          "no_incumbent": 0
+        }
+      },
+      "opt_lgbm_graph": {
+        "cost_min": {
+          "mean": 202563.0,
+          "vs_original": -90207.9,
+          "ci95": [
+            -117668.0,
+            -62920.3
+          ]
+        },
+        "excess_delay_min": {
+          "mean": 19886.7,
+          "vs_original": -62334.3,
+          "ci95": [
+            -84871.3,
+            -38809.6
+          ]
+        },
+        "cancelled": {
+          "mean": 157.293,
+          "vs_original": 157.293,
+          "ci95": [
+            125.245,
+            188.819
+          ]
+        },
+        "airborne_wait_min": {
+          "mean": 15215.3,
+          "vs_original": -56810.2,
+          "ci95": [
+            -66911.8,
+            -47063.1
+          ]
+        },
+        "recovery_min": {
+          "mean": 598.467,
+          "vs_original": -129.517,
+          "ci95": [
+            -169.104,
+            -91.1239
+          ]
+        },
+        "p95_wait": {
+          "mean": 22.1911,
+          "vs_original": -7.38716,
+          "ci95": [
+            -13.048,
+            -1.68624
+          ]
+        },
+        "pax_delay_h": {
+          "mean": 313613.0,
+          "vs_original": -124644.0,
+          "ci95": [
+            -170267.0,
+            -76691.6
+          ]
+        },
+        "pax_cancelled": {
+          "mean": 15016.9,
+          "vs_original": 15016.9,
+          "ci95": [
+            11573.1,
+            18230.8
+          ]
+        },
+        "pax_late2h": {
+          "mean": 8057.88,
+          "vs_original": -24565.6,
+          "ci95": [
+            -34133.1,
+            -14666.4
+          ]
+        },
+        "cargo_exposed_lb": {
+          "mean": 20657.5,
+          "vs_original": -18034.7,
+          "ci95": [
+            -28391.9,
+            -8154.69
+          ]
+        },
+        "solver": {
+          "solves": 1500,
+          "median_s": 0.546164,
+          "max_s": 25.4511,
+          "no_incumbent": 0
+        }
+      },
+      "opt_lgbm_local": {
+        "cost_min": {
+          "mean": 202754.0,
+          "vs_original": -90016.6,
+          "ci95": [
+            -117255.0,
+            -62843.6
+          ]
+        },
+        "excess_delay_min": {
+          "mean": 20223.5,
+          "vs_original": -61997.6,
+          "ci95": [
+            -84583.3,
+            -38435.0
+          ]
+        },
+        "cancelled": {
+          "mean": 156.62,
+          "vs_original": 156.62,
+          "ci95": [
+            124.072,
+            189.217
+          ]
+        },
+        "airborne_wait_min": {
+          "mean": 15264.0,
+          "vs_original": -56761.5,
+          "ci95": [
+            -66856.0,
+            -47011.7
+          ]
+        },
+        "recovery_min": {
+          "mean": 602.367,
+          "vs_original": -125.617,
+          "ci95": [
+            -165.989,
+            -87.4535
+          ]
+        },
+        "p95_wait": {
+          "mean": 22.2237,
+          "vs_original": -7.35459,
+          "ci95": [
+            -13.0133,
+            -1.6496
+          ]
+        },
+        "pax_delay_h": {
+          "mean": 314285.0,
+          "vs_original": -123972.0,
+          "ci95": [
+            -169988.0,
+            -76044.2
+          ]
+        },
+        "pax_cancelled": {
+          "mean": 14926.2,
+          "vs_original": 14926.2,
+          "ci95": [
+            11473.3,
+            18185.6
+          ]
+        },
+        "pax_late2h": {
+          "mean": 8248.91,
+          "vs_original": -24374.6,
+          "ci95": [
+            -33889.5,
+            -14466.4
+          ]
+        },
+        "cargo_exposed_lb": {
+          "mean": 20622.0,
+          "vs_original": -18070.2,
+          "ci95": [
+            -28369.2,
+            -8289.13
+          ]
+        },
+        "solver": {
+          "solves": 1500,
+          "median_s": 0.53381,
+          "max_s": 27.078,
+          "no_incumbent": 0
+        }
+      },
+      "opt_none": {
+        "cost_min": {
+          "mean": 218553.0,
+          "vs_original": -74217.9,
+          "ci95": [
+            -93535.3,
+            -54384.2
+          ]
+        },
+        "excess_delay_min": {
+          "mean": 51807.4,
+          "vs_original": -30413.6,
+          "ci95": [
+            -43015.9,
+            -17367.7
+          ]
+        },
+        "cancelled": {
+          "mean": 68.0867,
+          "vs_original": 68.0867,
+          "ci95": [
+            50.8963,
+            84.2802
+          ]
+        },
+        "airborne_wait_min": {
+          "mean": 16212.4,
+          "vs_original": -55813.1,
+          "ci95": [
+            -66095.9,
+            -46016.4
+          ]
+        },
+        "recovery_min": {
+          "mean": 675.883,
+          "vs_original": -52.1,
+          "ci95": [
+            -72.177,
+            -34.9546
+          ]
+        },
+        "p95_wait": {
+          "mean": 24.4402,
+          "vs_original": -5.1381,
+          "ci95": [
+            -10.5557,
+            0.128922
+          ]
+        },
+        "pax_delay_h": {
+          "mean": 377590.0,
+          "vs_original": -60667.3,
+          "ci95": [
+            -86032.0,
+            -34492.9
+          ]
+        },
+        "pax_cancelled": {
+          "mean": 6617.09,
+          "vs_original": 6617.09,
+          "ci95": [
+            4754.99,
+            8314.8
+          ]
+        },
+        "pax_late2h": {
+          "mean": 23290.1,
+          "vs_original": -9333.39,
+          "ci95": [
+            -14008.0,
+            -4351.49
+          ]
+        },
+        "cargo_exposed_lb": {
+          "mean": 33028.2,
+          "vs_original": -5663.96,
+          "ci95": [
+            -9704.22,
+            -888.217
+          ]
+        },
+        "solver": {
+          "solves": 1500,
+          "median_s": 0.46904,
+          "max_s": 22.5961,
+          "no_incumbent": 0
+        }
+      },
+      "opt_oracle": {
+        "cost_min": {
+          "mean": 188099.0,
+          "vs_original": -104671.0,
+          "ci95": [
+            -135117.0,
+            -73725.0
+          ]
+        },
+        "excess_delay_min": {
+          "mean": 6484.57,
+          "vs_original": -75736.5,
+          "ci95": [
+            -100904.0,
+            -49870.9
+          ]
+        },
+        "cancelled": {
+          "mean": 163.453,
+          "vs_original": 163.453,
+          "ci95": [
+            135.049,
+            190.691
+          ]
+        },
+        "airborne_wait_min": {
+          "mean": 14087.5,
+          "vs_original": -57938.0,
+          "ci95": [
+            -68179.1,
+            -48205.7
+          ]
+        },
+        "recovery_min": {
+          "mean": 565.283,
+          "vs_original": -162.7,
+          "ci95": [
+            -199.189,
+            -134.166
+          ]
+        },
+        "p95_wait": {
+          "mean": 20.8342,
+          "vs_original": -8.74403,
+          "ci95": [
+            -14.6043,
+            -2.93116
+          ]
+        },
+        "pax_delay_h": {
+          "mean": 286859.0,
+          "vs_original": -151398.0,
+          "ci95": [
+            -203037.0,
+            -98764.1
+          ]
+        },
+        "pax_cancelled": {
+          "mean": 15077.0,
+          "vs_original": 15077.0,
+          "ci95": [
+            12212.9,
+            17819.2
+          ]
+        },
+        "pax_late2h": {
+          "mean": 1394.11,
+          "vs_original": -31229.4,
+          "ci95": [
+            -41914.4,
+            -20254.6
+          ]
+        },
+        "cargo_exposed_lb": {
+          "mean": 11603.8,
+          "vs_original": -27088.4,
+          "ci95": [
+            -39797.8,
+            -14540.6
+          ]
+        },
+        "solver": {
+          "solves": 1500,
+          "median_s": 0.572524,
+          "max_s": 18.8325,
+          "no_incumbent": 0
+        }
+      },
+      "opt_persistence": {
+        "cost_min": {
+          "mean": 213736.0,
+          "vs_original": -79034.6,
+          "ci95": [
+            -105703.0,
+            -51713.9
+          ]
+        },
+        "excess_delay_min": {
+          "mean": 15304.7,
+          "vs_original": -66916.3,
+          "ci95": [
+            -91606.1,
+            -41369.3
+          ]
+        },
+        "cancelled": {
+          "mean": 215.77,
+          "vs_original": 215.77,
+          "ci95": [
+            176.607,
+            256.327
+          ]
+        },
+        "airborne_wait_min": {
+          "mean": 15339.4,
+          "vs_original": -56686.1,
+          "ci95": [
+            -66821.0,
+            -46890.8
+          ]
+        },
+        "recovery_min": {
+          "mean": 559.15,
+          "vs_original": -168.833,
+          "ci95": [
+            -206.428,
+            -132.596
+          ]
+        },
+        "p95_wait": {
+          "mean": 21.7881,
+          "vs_original": -7.79015,
+          "ci95": [
+            -13.5837,
+            -1.99397
+          ]
+        },
+        "pax_delay_h": {
+          "mean": 304426.0,
+          "vs_original": -133831.0,
+          "ci95": [
+            -183742.0,
+            -82055.3
+          ]
+        },
+        "pax_cancelled": {
+          "mean": 22874.3,
+          "vs_original": 22874.3,
+          "ci95": [
+            18256.3,
+            27557.8
+          ]
+        },
+        "pax_late2h": {
+          "mean": 7125.1,
+          "vs_original": -25498.4,
+          "ci95": [
+            -35472.9,
+            -15252.7
+          ]
+        },
+        "cargo_exposed_lb": {
+          "mean": 30143.5,
+          "vs_original": -8548.72,
+          "ci95": [
+            -17061.9,
+            587.033
+          ]
+        },
+        "solver": {
+          "solves": 1500,
+          "median_s": 0.485364,
+          "max_s": 14.9528,
+          "no_incumbent": 3
+        }
+      },
+      "opt_unweighted_gnn": {
+        "cost_min": {
+          "mean": 206996.0,
+          "vs_original": -85774.9,
+          "ci95": [
+            -111563.0,
+            -59561.6
+          ]
+        },
+        "excess_delay_min": {
+          "mean": 20082.8,
+          "vs_original": -62138.3,
+          "ci95": [
+            -83671.8,
+            -39679.3
+          ]
+        },
+        "cancelled": {
+          "mean": 150.103,
+          "vs_original": 150.103,
+          "ci95": [
+            122.526,
+            177.513
+          ]
+        },
+        "airborne_wait_min": {
+          "mean": 15205.0,
+          "vs_original": -56820.5,
+          "ci95": [
+            -66889.4,
+            -47112.2
+          ]
+        },
+        "recovery_min": {
+          "mean": 610.3,
+          "vs_original": -117.683,
+          "ci95": [
+            -147.615,
+            -92.3721
+          ]
+        },
+        "p95_wait": {
+          "mean": 22.2497,
+          "vs_original": -7.32855,
+          "ci95": [
+            -12.9292,
+            -1.74456
+          ]
+        },
+        "pax_delay_h": {
+          "mean": 314055.0,
+          "vs_original": -124202.0,
+          "ci95": [
+            -168106.0,
+            -78833.9
+          ]
+        },
+        "pax_cancelled": {
+          "mean": 17158.6,
+          "vs_original": 17158.6,
+          "ci95": [
+            13580.1,
+            20537.7
+          ]
+        },
+        "pax_late2h": {
+          "mean": 7749.69,
+          "vs_original": -24873.8,
+          "ci95": [
+            -33833.0,
+            -15404.1
+          ]
+        },
+        "cargo_exposed_lb": {
+          "mean": 29903.9,
+          "vs_original": -8788.3,
+          "ci95": [
+            -15449.0,
+            -1444.57
+          ]
+        },
+        "solver": {
+          "solves": 1500,
+          "median_s": 0.593981,
+          "max_s": 30.1517,
+          "no_incumbent": 0
+        }
+      },
+      "original_fcfs": {
+        "cost_min": {
+          "mean": 292770.0,
+          "vs_original": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "excess_delay_min": {
+          "mean": 82221.0,
+          "vs_original": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "cancelled": {
+          "mean": 0.0,
+          "vs_original": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "airborne_wait_min": {
+          "mean": 72025.5,
+          "vs_original": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "recovery_min": {
+          "mean": 727.983,
+          "vs_original": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "p95_wait": {
+          "mean": 29.5783,
+          "vs_original": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "pax_delay_h": {
+          "mean": 438258.0,
+          "vs_original": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "pax_cancelled": {
+          "mean": 0.0,
+          "vs_original": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "pax_late2h": {
+          "mean": 32623.5,
+          "vs_original": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "cargo_exposed_lb": {
+          "mean": 38692.2,
+          "vs_original": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "paired": {
+      "opt_climatology minus arrivals_first": {
+        "cost_min": {
+          "diff": -30792.1,
+          "ci95": [
+            -46688.7,
+            -14704.5
+          ]
+        },
+        "pax_delay_h": {
+          "diff": -103088.0,
+          "ci95": [
+            -142246.0,
+            -62905.8
+          ]
+        },
+        "pax_cancelled": {
+          "diff": 10719.4,
+          "ci95": [
+            8445.93,
+            12844.7
+          ]
+        }
+      },
+      "opt_gnn minus arrivals_first": {
+        "cost_min": {
+          "diff": -39130.1,
+          "ci95": [
+            -58258.8,
+            -19740.5
+          ]
+        },
+        "pax_delay_h": {
+          "diff": -134206.0,
+          "ci95": [
+            -182845.0,
+            -84238.9
+          ]
+        },
+        "pax_cancelled": {
+          "diff": 14629.3,
+          "ci95": [
+            11628.4,
+            17416.3
+          ]
+        }
+      },
+      "opt_gnn minus opt_climatology": {
+        "cost_min": {
+          "diff": -8338.07,
+          "ci95": [
+            -11827.9,
+            -4511.37
+          ]
+        },
+        "pax_delay_h": {
+          "diff": -31117.5,
+          "ci95": [
+            -41674.7,
+            -19853.8
+          ]
+        },
+        "pax_cancelled": {
+          "diff": 3909.95,
+          "ci95": [
+            2697.84,
+            4901.5
+          ]
+        }
+      },
+      "opt_gnn minus opt_none": {
+        "cost_min": {
+          "diff": -16291.2,
+          "ci95": [
+            -23934.0,
+            -8260.14
+          ]
+        },
+        "pax_delay_h": {
+          "diff": -62697.9,
+          "ci95": [
+            -82580.4,
+            -41864.8
+          ]
+        },
+        "pax_cancelled": {
+          "diff": 8012.25,
+          "ci95": [
+            6499.62,
+            9361.24
+          ]
+        }
+      },
+      "opt_gnn minus opt_persistence": {
+        "cost_min": {
+          "diff": -11474.5,
+          "ci95": [
+            -13595.6,
+            -9541.86
+          ]
+        },
+        "pax_delay_h": {
+          "diff": 10466.0,
+          "ci95": [
+            3013.3,
+            18082.2
+          ]
+        },
+        "pax_cancelled": {
+          "diff": -8244.92,
+          "ci95": [
+            -10292.9,
+            -6238.33
+          ]
+        }
+      },
+      "opt_gnn minus opt_gnn_no_edges": {
+        "cost_min": {
+          "diff": -645.573,
+          "ci95": [
+            -1085.73,
+            -253.658
+          ]
+        },
+        "pax_delay_h": {
+          "diff": 1874.32,
+          "ci95": [
+            -19.0507,
+            3736.52
+          ]
+        },
+        "pax_cancelled": {
+          "diff": -775.063,
+          "ci95": [
+            -1237.62,
+            -306.589
+          ]
+        }
+      },
+      "opt_lgbm_graph minus opt_lgbm_local": {
+        "cost_min": {
+          "diff": -191.274,
+          "ci95": [
+            -499.409,
+            179.797
+          ]
+        },
+        "pax_delay_h": {
+          "diff": -672.1,
+          "ci95": [
+            -1260.25,
+            -157.87
+          ]
+        },
+        "pax_cancelled": {
+          "diff": 90.6919,
+          "ci95": [
+            -122.354,
+            333.17
+          ]
+        }
+      },
+      "opt_gnn_scenarios minus opt_gnn": {
+        "cost_min": {
+          "diff": -88.1471,
+          "ci95": [
+            -325.811,
+            109.336
+          ]
+        },
+        "pax_delay_h": {
+          "diff": 1048.34,
+          "ci95": [
+            521.891,
+            1514.34
+          ]
+        },
+        "pax_cancelled": {
+          "diff": -320.954,
+          "ci95": [
+            -387.245,
+            -249.138
+          ]
+        }
+      },
+      "opt_oracle minus opt_gnn": {
+        "cost_min": {
+          "diff": -14162.0,
+          "ci95": [
+            -18559.8,
+            -9602.99
+          ]
+        },
+        "pax_delay_h": {
+          "diff": -28033.0,
+          "ci95": [
+            -36458.9,
+            -19527.9
+          ]
+        },
+        "pax_cancelled": {
+          "diff": 447.609,
+          "ci95": [
+            -322.453,
+            1232.94
+          ]
+        }
+      },
+      "opt_climatology minus opt_fcfs_climatology": {
+        "cost_min": {
+          "diff": -36013.9,
+          "ci95": [
+            -40250.7,
+            -31762.2
+          ]
+        },
+        "pax_delay_h": {
+          "diff": 9616.92,
+          "ci95": [
+            5437.48,
+            14581.4
+          ]
+        },
+        "pax_cancelled": {
+          "diff": -70.562,
+          "ci95": [
+            -277.211,
+            202.098
+          ]
+        }
+      },
+      "opt_gnn minus opt_unweighted_gnn": {
+        "cost_min": {
+          "diff": -4734.3,
+          "ci95": [
+            -5936.92,
+            -3528.73
+          ]
+        },
+        "pax_delay_h": {
+          "diff": 837.141,
+          "ci95": [
+            -76.6648,
+            1753.04
+          ]
+        },
+        "pax_cancelled": {
+          "diff": -2529.27,
+          "ci95": [
+            -3272.14,
+            -1800.42
+          ]
+        }
+      }
+    },
+    "accuracy": {
+      "none": {
+        "rmse": 0.181243,
+        "mae": 0.07969,
+        "bias": 0.07969,
+        "n": 16969,
+        "rmse_by_lead": [
+          0.2289,
+          0.222,
+          0.2158,
+          0.21,
+          0.2024,
+          0.1957,
+          0.1877,
+          0.1812,
+          0.1745,
+          0.1691,
+          0.1609,
+          0.1545,
+          0.1474,
+          0.1425,
+          0.1354,
+          0.1295
+        ]
+      },
+      "persistence": {
+        "rmse": 0.2176,
+        "mae": 0.13326,
+        "bias": -0.0599436,
+        "n": 16969,
+        "rmse_by_lead": [
+          0.1673,
+          0.1838,
+          0.1955,
+          0.2021,
+          0.2082,
+          0.213,
+          0.2175,
+          0.221,
+          0.2237,
+          0.2267,
+          0.2296,
+          0.2326,
+          0.2349,
+          0.237,
+          0.237,
+          0.237
+        ]
+      },
+      "climatology": {
+        "rmse": 0.150093,
+        "mae": 0.095977,
+        "bias": 0.0142137,
+        "n": 16969,
+        "rmse_by_lead": [
+          0.1507,
+          0.1593,
+          0.1632,
+          0.1641,
+          0.1637,
+          0.1625,
+          0.1597,
+          0.1569,
+          0.1535,
+          0.1508,
+          0.1456,
+          0.1417,
+          0.1367,
+          0.1334,
+          0.1278,
+          0.1229
+        ]
+      },
+      "lgbm_local": {
+        "rmse": 0.125137,
+        "mae": 0.0729182,
+        "bias": -0.00112396,
+        "n": 16969,
+        "rmse_by_lead": [
+          0.1331,
+          0.1341,
+          0.1379,
+          0.1385,
+          0.137,
+          0.1356,
+          0.1325,
+          0.1306,
+          0.1278,
+          0.1246,
+          0.1197,
+          0.1162,
+          0.1114,
+          0.1085,
+          0.1045,
+          0.1006
+        ]
+      },
+      "lgbm_graph": {
+        "rmse": 0.124876,
+        "mae": 0.0732385,
+        "bias": -0.003344,
+        "n": 16969,
+        "rmse_by_lead": [
+          0.1335,
+          0.1344,
+          0.1381,
+          0.1384,
+          0.1369,
+          0.1349,
+          0.1317,
+          0.1298,
+          0.1271,
+          0.1242,
+          0.1191,
+          0.1158,
+          0.111,
+          0.1082,
+          0.1047,
+          0.1007
+        ]
+      },
+      "gnn_no_edges": {
+        "rmse": 0.124596,
+        "mae": 0.0715514,
+        "bias": -0.0063025,
+        "n": 16969,
+        "rmse_by_lead": [
+          0.1299,
+          0.1297,
+          0.1354,
+          0.1361,
+          0.1345,
+          0.1331,
+          0.1308,
+          0.1291,
+          0.1267,
+          0.1248,
+          0.1212,
+          0.118,
+          0.1138,
+          0.1114,
+          0.1084,
+          0.1044
+        ]
+      },
+      "gnn": {
+        "rmse": 0.12335,
+        "mae": 0.0693083,
+        "bias": -0.00495543,
+        "n": 16969,
+        "rmse_by_lead": [
+          0.128,
+          0.1281,
+          0.1338,
+          0.1346,
+          0.133,
+          0.1314,
+          0.1295,
+          0.1277,
+          0.1251,
+          0.1233,
+          0.1198,
+          0.1171,
+          0.113,
+          0.1108,
+          0.1082,
+          0.1047
+        ]
+      }
+    },
+    "wins_vs_arrivals_first": {
+      "arrivals_first": 0.0,
+      "opt_climatology": 0.71,
+      "opt_fcfs_climatology": 0.2,
+      "opt_gnn": 0.73,
+      "opt_gnn_no_edges": 0.73,
+      "opt_gnn_scenarios": 0.73,
+      "opt_lgbm_graph": 0.73,
+      "opt_lgbm_local": 0.71,
+      "opt_none": 0.87,
+      "opt_oracle": 0.88,
+      "opt_persistence": 0.52,
+      "opt_unweighted_gnn": 0.59,
+      "original_fcfs": 0.0
+    },
+    "episodes": 100,
+    "days": 47,
+    "replications": 3,
+    "airports": {
+      "ATL": 7,
+      "BOS": 11,
+      "CLT": 8,
+      "DCA": 13,
+      "DEN": 3,
+      "DFW": 4,
+      "EWR": 12,
+      "LAS": 5,
+      "LAX": 3,
+      "LGA": 12,
+      "MCO": 7,
+      "ORD": 3,
+      "PHX": 5,
+      "SEA": 1,
+      "SFO": 6
+    }
+  },
+  "replay_val": {
+    "policies": {
+      "arrivals_first": {
+        "cost_min": {
+          "mean": 217658.0
+        }
+      },
+      "opt_climatology": {
+        "cost_min": {
+          "mean": 189218.0
+        }
+      },
+      "opt_fcfs_climatology": {
+        "cost_min": {
+          "mean": 216967.0
+        }
+      },
+      "opt_gnn": {
+        "cost_min": {
+          "mean": 183687.0
+        }
+      },
+      "opt_gnn_no_edges": {
+        "cost_min": {
+          "mean": 183526.0
+        }
+      },
+      "opt_gnn_scenarios": {
+        "cost_min": {
+          "mean": 183471.0
+        }
+      },
+      "opt_lgbm_graph": {
+        "cost_min": {
+          "mean": 184446.0
+        }
+      },
+      "opt_lgbm_local": {
+        "cost_min": {
+          "mean": 184491.0
+        }
+      },
+      "opt_none": {
+        "cost_min": {
+          "mean": 196430.0
+        }
+      },
+      "opt_oracle": {
+        "cost_min": {
+          "mean": 167644.0
+        }
+      },
+      "opt_persistence": {
+        "cost_min": {
+          "mean": 200863.0
+        }
+      },
+      "opt_unweighted_gnn": {
+        "cost_min": {
+          "mean": 187960.0
+        }
+      },
+      "original_fcfs": {
+        "cost_min": {
+          "mean": 263413.0
+        }
+      }
+    },
+    "price_trials": {
+      "fcfs_1.0": 221507.0,
+      "fcfs_1.5": 218282.0,
+      "fcfs_2.0": 217504.0,
+      "fcfs_3.0": 216967.0,
+      "arrivals_first_1.0": 191217.0,
+      "arrivals_first_1.5": 189882.0,
+      "arrivals_first_2.0": 189615.0,
+      "arrivals_first_3.0": 189218.0
+    },
+    "episodes": 72,
+    "days": 49,
+    "prices": {
+      "fcfs": 3.0,
+      "arrivals_first": 3.0
+    }
+  },
+  "replay_selection": {
+    "accuracy_val": {
+      "none": {
+        "rmse": 0.16321
+      },
+      "persistence": {
+        "rmse": 0.210255
+      },
+      "climatology": {
+        "rmse": 0.137779
+      },
+      "lgbm_local": {
+        "rmse": 0.118634
+      },
+      "lgbm_graph": {
+        "rmse": 0.118594
+      },
+      "gnn_no_edges": {
+        "rmse": 0.115772
+      },
+      "gnn": {
+        "rmse": 0.114846
+      }
+    },
+    "by_accuracy": "gnn",
+    "by_decision": "gnn_no_edges"
+  },
+  "loads": {
+    "mean_pax": 116.979,
+    "mean_cargo_lb": 196.892,
+    "median_cargo_lb": 13.8718,
+    "matched_by_carrier_route_month": 0.999757
   },
   "queue_check": [
     {
