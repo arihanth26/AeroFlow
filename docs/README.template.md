@@ -7,6 +7,7 @@
 A single disruption can ripple across an entire aviation network. AeroFlow uses {{rows_m}} million real US flight records to forecast airport congestion, simulate how delay spreads, and compare ways to recover.
 
 - **Website:** <https://arihanth26.github.io/AeroFlow/>
+- **System design:** <https://arihanth26.github.io/AeroFlow/#/system-design>
 - **Report:** [report/report.pdf](report/report.pdf)
 
 {{status}}

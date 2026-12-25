@@ -13,6 +13,6 @@ export function reduce(s: Play, a: Act): Play {
     case 'load': return at({ t: 0, end: a.end, mode: 'paused' }, a.t);
   }
 }
-export const buttonFor = (m: Play['mode']) => (m === 'playing' ? 'Pause simulation' : m === 'done' ? 'Replay simulation' : 'Play simulation');
+export const buttonFor = (m: Play['mode'], noun = 'simulation') => `${m === 'playing' ? 'Pause' : m === 'done' ? 'Replay' : 'Play'} ${noun}`;
 /** Left offset of a label of width w centered on x, kept inside a track of width W. */
 export const clampLabel = (x: number, w: number, W: number) => Math.min(Math.max(0, W - w), Math.max(0, x - w / 2));

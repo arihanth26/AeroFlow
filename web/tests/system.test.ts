@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import katex from 'katex';
+import { COMPS, LINKS, PATHS, reach, STAGES } from '../src/system.ts';
+const ids = new Set(COMPS.map(c => c.id));
+test('every link joins two real components, and only the replan loop points backwards', () => { for (const [a, b, k] of LINKS) { assert.ok(ids.has(a) && ids.has(b), `${a} ${b}`); const s = (i: string) => COMPS.find(c => c.id === i)!.stage; if (k === 'back') assert.ok(s(b) < s(a)); else assert.ok(s(b) >= s(a), `${a} to ${b}`); } });
+test('there are six stages, and no two components share a place', () => { assert.equal(STAGES.length, 6); assert.equal(new Set(COMPS.map(c => `${c.stage},${c.row}`)).size, COMPS.length); });
+test('the lab path uses no learned forecast, and the replay path does', () => { for (const x of ['lgbm', 'gnn', 'out', 'weights']) { assert.ok(!PATHS.demo.on.has(x)); assert.ok(PATHS.replay.on.has(x)); } assert.ok(PATHS.demo.on.has('typical') && !PATHS.replay.on.has('typical')); });
+test('upstream and downstream never overlap', () => { for (const i of ids) { const d = reach(i, 'down'); for (const u of reach(i, 'up')) assert.ok(!d.has(u), `${i} ${u}`); } assert.ok(reach('files', 'up').has('flights') && reach('gnn', 'down').has('milp')); });
+test('every equation on the site typesets', () => { const s = readFileSync(new URL('../src/math.tsx', import.meta.url), 'utf8'), m = [...s.matchAll(/^  \w+: \['((?:[^'\\]|\\.)*)', '/gm)]; assert.ok(m.length >= 20); for (const [, t] of m) { const x = t.replace(/\\\\/g, '\\'); assert.doesNotThrow(() => katex.renderToString(x, { throwOnError: true, strict: 'error', trust: false }), x); } });
+test('inline symbols typeset, and no source file holds unrendered delimiters', () => { let n = 0; for (const f of readdirSync(new URL('../src/', import.meta.url)).filter(f => /tsx?$/.test(f))) { const s = readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8'); assert.ok(!/\$\$|\\\(|\\\[[a-z]/.test(s.replace(/\/(?:[^/\\\n]|\\.)+\/[gimu]*/g, '')), f); for (const [, t] of s.matchAll(/\['((?:[^'\\]|\\\\)*\\\\(?:[a-zA-Z]+)(?:[^'\\]|\\\\)*)', '/g)) { n++; const x = t.replace(/\\\\/g, '\\'); assert.doesNotThrow(() => katex.renderToString(x, { throwOnError: true, strict: 'error' }), `${f}: ${x}`); } assert.ok(!s.includes('\u2014'), f); } assert.ok(n > 5); });
