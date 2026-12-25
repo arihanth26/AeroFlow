@@ -1,0 +1,514 @@
+{
+  "methodology_version": "1.0",
+  "dataset": {
+    "source": "web/public/data/results.json, replay",
+    "record": "report/results/replay_run.jsonl",
+    "record_sha256": "e4244db6c189c70d82ccf8583b99f6ae33f423ec839404809235891b4de56c29"
+  },
+  "events": 100,
+  "days": 47,
+  "replications": 3,
+  "unit": "USD per disruption event, average",
+  "price_year": 2023,
+  "value_of_time": {
+    "low": 49.73,
+    "central": 60.22,
+    "high": 74.53,
+    "unit": "USD per passenger-hour"
+  },
+  "cancellation_burden_h": 4.0,
+  "source": {
+    "title": "FAA Airport Benefit-Cost Analysis Guidance",
+    "publisher": "Federal Aviation Administration",
+    "year": 2026,
+    "url": "https://www.faa.gov/regulations_policies/policy_guidance/benefit_cost/FAA-Airport-Benefit-Cost-Guidance.pdf",
+    "table": "Appendix F, Table F-2, intercity air and high-speed rail, all purposes",
+    "price_year": 2023,
+    "unit": "USD per passenger-hour",
+    "personal": 46.16,
+    "business": 80.8
+  },
+  "limitations": [
+    "Modeled passenger time only.",
+    "Leaves out airline operating, fuel, crew, maintenance, compensation, rebooking, hotel, missed connection and cargo costs.",
+    "The cancellation burden is an assumption of this project, not an FAA value and not an observed delay.",
+    "Passenger numbers are monthly averages by airline and route, and count movements rather than unique people.",
+    "Events were chosen because capacity fell sharply. They cannot be scaled to a year or to the whole country."
+  ],
+  "comparisons": [
+    {
+      "optimized": "opt_gnn",
+      "baseline": "arrivals_first",
+      "passenger_delay_h": {
+        "baseline": 449098.0,
+        "optimized": 314892.0
+      },
+      "cancelled_movements": {
+        "baseline": 0.0,
+        "optimized": 14629.3
+      },
+      "delay_hours_avoided": 134206.0,
+      "extra_cancelled_movements": 14629.3,
+      "gross_usd": 8081885.32,
+      "cancellation_usd": 3523905.784,
+      "net_usd": 4557979.536,
+      "break_even_h": 9.17378138393498,
+      "sensitivity": [
+        {
+          "burden_h": 2,
+          "low_usd": 5219034.202,
+          "central_usd": 6319932.428,
+          "high_usd": 7821729.721999999
+        },
+        {
+          "burden_h": 4,
+          "low_usd": 3764004.024,
+          "central_usd": 4557979.536,
+          "high_usd": 5641086.2639999995
+        },
+        {
+          "burden_h": 6,
+          "low_usd": 2308973.846,
+          "central_usd": 2796026.6440000003,
+          "high_usd": 3460442.806
+        },
+        {
+          "burden_h": 8,
+          "low_usd": 853943.6680000005,
+          "central_usd": 1034073.7520000003,
+          "high_usd": 1279799.3479999993
+        },
+        {
+          "burden_h": 10,
+          "low_usd": -601086.5099999988,
+          "central_usd": -727879.1400000006,
+          "high_usd": -900844.1099999994
+        },
+        {
+          "burden_h": 12,
+          "low_usd": -2056116.688,
+          "central_usd": -2489832.0319999997,
+          "high_usd": -3081487.568
+        }
+      ],
+      "at_published_delays": [
+        {
+          "hours": 13.7,
+          "what": "passengers on cancelled flights, 2007, modeled",
+          "ref": "Sherry and others, Passenger Trip Delays: 2008 Statistics",
+          "url": "https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf",
+          "net_usd": -3987491.990199998
+        },
+        {
+          "hours": 15.0,
+          "what": "passengers on cancelled flights, 2008, modeled",
+          "ref": "Sherry and others, Passenger Trip Delays: 2008 Statistics",
+          "url": "https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf",
+          "net_usd": -5132761.369999999
+        },
+        {
+          "hours": 7.5,
+          "what": "disrupted passengers, 2007, modeled",
+          "ref": "Barnhart and others, Analysis of Passenger Delays and the Tarmac Delay Rule",
+          "url": "https://nextor.umd.edu/files/2019/02/2015_NRS_Barnhart-2dwakqp.pdf",
+          "net_usd": 1474561.9750000006
+        }
+      ]
+    },
+    {
+      "optimized": "opt_gnn",
+      "baseline": "original_fcfs",
+      "passenger_delay_h": {
+        "baseline": 438258.0,
+        "optimized": 314892.0
+      },
+      "cancelled_movements": {
+        "baseline": 0.0,
+        "optimized": 14629.3
+      },
+      "delay_hours_avoided": 123366.0,
+      "extra_cancelled_movements": 14629.3,
+      "gross_usd": 7429100.52,
+      "cancellation_usd": 3523905.784,
+      "net_usd": 3905194.7359999996,
+      "break_even_h": 8.432802663148614,
+      "sensitivity": [
+        {
+          "burden_h": 2,
+          "low_usd": 4679961.002,
+          "central_usd": 5667147.628,
+          "high_usd": 7013824.522
+        },
+        {
+          "burden_h": 4,
+          "low_usd": 3224930.824,
+          "central_usd": 3905194.7359999996,
+          "high_usd": 4833181.064
+        },
+        {
+          "burden_h": 6,
+          "low_usd": 1769900.6459999997,
+          "central_usd": 2143241.8439999996,
+          "high_usd": 2652537.6060000006
+        },
+        {
+          "burden_h": 8,
+          "low_usd": 314870.46800000034,
+          "central_usd": 381288.9519999996,
+          "high_usd": 471894.14800000004
+        },
+        {
+          "burden_h": 10,
+          "low_usd": -1140159.709999999,
+          "central_usd": -1380663.9400000013,
+          "high_usd": -1708749.3099999987
+        },
+        {
+          "burden_h": 12,
+          "low_usd": -2595189.8880000003,
+          "central_usd": -3142616.8320000004,
+          "high_usd": -3889392.767999999
+        }
+      ],
+      "at_published_delays": [
+        {
+          "hours": 13.7,
+          "what": "passengers on cancelled flights, 2007, modeled",
+          "ref": "Sherry and others, Passenger Trip Delays: 2008 Statistics",
+          "url": "https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf",
+          "net_usd": -4640276.790199999
+        },
+        {
+          "hours": 15.0,
+          "what": "passengers on cancelled flights, 2008, modeled",
+          "ref": "Sherry and others, Passenger Trip Delays: 2008 Statistics",
+          "url": "https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf",
+          "net_usd": -5785546.17
+        },
+        {
+          "hours": 7.5,
+          "what": "disrupted passengers, 2007, modeled",
+          "ref": "Barnhart and others, Analysis of Passenger Delays and the Tarmac Delay Rule",
+          "url": "https://nextor.umd.edu/files/2019/02/2015_NRS_Barnhart-2dwakqp.pdf",
+          "net_usd": 821777.1749999998
+        }
+      ]
+    },
+    {
+      "optimized": "opt_gnn",
+      "baseline": "opt_climatology",
+      "passenger_delay_h": {
+        "baseline": 346010.0,
+        "optimized": 314892.0
+      },
+      "cancelled_movements": {
+        "baseline": 10719.4,
+        "optimized": 14629.3
+      },
+      "delay_hours_avoided": 31118.0,
+      "extra_cancelled_movements": 3909.8999999999996,
+      "gross_usd": 1873925.96,
+      "cancellation_usd": 941816.7119999999,
+      "net_usd": 932109.248,
+      "break_even_h": 7.958771324074785,
+      "sensitivity": [
+        {
+          "burden_h": 2,
+          "low_usd": 1158619.486,
+          "central_usd": 1403017.604,
+          "high_usd": 1736414.8460000001
+        },
+        {
+          "burden_h": 4,
+          "low_usd": 769740.832,
+          "central_usd": 932109.248,
+          "high_usd": 1153605.1520000002
+        },
+        {
+          "burden_h": 6,
+          "low_usd": 380862.1780000001,
+          "central_usd": 461200.8920000002,
+          "high_usd": 570795.4580000001
+        },
+        {
+          "burden_h": 8,
+          "low_usd": -8016.475999999791,
+          "central_usd": -9707.46399999992,
+          "high_usd": -12014.235999999568
+        },
+        {
+          "burden_h": 10,
+          "low_usd": -396895.12999999966,
+          "central_usd": -480615.81999999983,
+          "high_usd": -594823.9299999997
+        },
+        {
+          "burden_h": 12,
+          "low_usd": -785773.7839999998,
+          "central_usd": -951524.1759999995,
+          "high_usd": -1177633.6239999998
+        }
+      ],
+      "at_published_delays": [
+        {
+          "hours": 13.7,
+          "what": "passengers on cancelled flights, 2007, modeled",
+          "ref": "Sherry and others, Passenger Trip Delays: 2008 Statistics",
+          "url": "https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf",
+          "net_usd": -1351796.2785999994
+        },
+        {
+          "hours": 15.0,
+          "what": "passengers on cancelled flights, 2008, modeled",
+          "ref": "Sherry and others, Passenger Trip Delays: 2008 Statistics",
+          "url": "https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf",
+          "net_usd": -1657886.7099999995
+        },
+        {
+          "hours": 7.5,
+          "what": "disrupted passengers, 2007, modeled",
+          "ref": "Barnhart and others, Analysis of Passenger Delays and the Tarmac Delay Rule",
+          "url": "https://nextor.umd.edu/files/2019/02/2015_NRS_Barnhart-2dwakqp.pdf",
+          "net_usd": 108019.62500000023
+        }
+      ]
+    },
+    {
+      "optimized": "opt_gnn",
+      "baseline": "opt_none",
+      "passenger_delay_h": {
+        "baseline": 377590.0,
+        "optimized": 314892.0
+      },
+      "cancelled_movements": {
+        "baseline": 6617.09,
+        "optimized": 14629.3
+      },
+      "delay_hours_avoided": 62698.0,
+      "extra_cancelled_movements": 8012.209999999999,
+      "gross_usd": 3775673.56,
+      "cancellation_usd": 1929981.1447999997,
+      "net_usd": 1845692.4152000004,
+      "break_even_h": 7.825306625762431,
+      "sensitivity": [
+        {
+          "burden_h": 2,
+          "low_usd": 2321077.1333999997,
+          "central_usd": 2810682.9876,
+          "high_usd": 3478581.9174000006
+        },
+        {
+          "burden_h": 4,
+          "low_usd": 1524182.7267999998,
+          "central_usd": 1845692.4152000004,
+          "high_usd": 2284281.894800001
+        },
+        {
+          "burden_h": 6,
+          "low_usd": 727288.3202,
+          "central_usd": 880701.8428000002,
+          "high_usd": 1089981.8722000006
+        },
+        {
+          "burden_h": 8,
+          "low_usd": -69606.08639999991,
+          "central_usd": -84288.72959999926,
+          "high_usd": -104318.15039999876
+        },
+        {
+          "burden_h": 10,
+          "low_usd": -866500.4929999998,
+          "central_usd": -1049279.3019999997,
+          "high_usd": -1298618.1729999986
+        },
+        {
+          "burden_h": 12,
+          "low_usd": -1663394.8995999997,
+          "central_usd": -2014269.8743999996,
+          "high_usd": -2492918.1955999993
+        }
+      ],
+      "at_published_delays": [
+        {
+          "hours": 13.7,
+          "what": "passengers on cancelled flights, 2007, modeled",
+          "ref": "Sherry and others, Passenger Trip Delays: 2008 Statistics",
+          "url": "https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf",
+          "net_usd": -2834511.8609399986
+        },
+        {
+          "hours": 15.0,
+          "what": "passengers on cancelled flights, 2008, modeled",
+          "ref": "Sherry and others, Passenger Trip Delays: 2008 Statistics",
+          "url": "https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf",
+          "net_usd": -3461755.7329999986
+        },
+        {
+          "hours": 7.5,
+          "what": "disrupted passengers, 2007, modeled",
+          "ref": "Barnhart and others, Analysis of Passenger Delays and the Tarmac Delay Rule",
+          "url": "https://nextor.umd.edu/files/2019/02/2015_NRS_Barnhart-2dwakqp.pdf",
+          "net_usd": 156958.91350000072
+        }
+      ]
+    },
+    {
+      "optimized": "opt_gnn_scenarios",
+      "baseline": "opt_gnn",
+      "passenger_delay_h": {
+        "baseline": 314892.0,
+        "optimized": 315941.0
+      },
+      "cancelled_movements": {
+        "baseline": 14629.3,
+        "optimized": 14308.4
+      },
+      "delay_hours_avoided": -1049.0,
+      "extra_cancelled_movements": -320.89999999999964,
+      "gross_usd": -63170.78,
+      "cancellation_usd": -77298.3919999999,
+      "net_usd": 14127.611999999906,
+      "break_even_h": null,
+      "sensitivity": [
+        {
+          "burden_h": 2,
+          "low_usd": -20250.056000000033,
+          "central_usd": -24521.584000000046,
+          "high_usd": -30348.616000000053
+        },
+        {
+          "burden_h": 4,
+          "low_usd": 11666.65799999993,
+          "central_usd": 14127.611999999906,
+          "high_usd": 17484.737999999896
+        },
+        {
+          "burden_h": 6,
+          "low_usd": 43583.371999999894,
+          "central_usd": 52776.80799999987,
+          "high_usd": 65318.09199999983
+        },
+        {
+          "burden_h": 8,
+          "low_usd": 75500.08599999986,
+          "central_usd": 91426.00399999981,
+          "high_usd": 113151.44599999979
+        },
+        {
+          "burden_h": 10,
+          "low_usd": 107416.79999999981,
+          "central_usd": 130075.19999999981,
+          "high_usd": 160984.79999999973
+        },
+        {
+          "burden_h": 12,
+          "low_usd": 139333.5139999998,
+          "central_usd": 168724.39599999975,
+          "high_usd": 208818.15399999966
+        }
+      ],
+      "at_published_delays": [
+        {
+          "hours": 13.7,
+          "what": "passengers on cancelled flights, 2007, modeled",
+          "ref": "Sherry and others, Passenger Trip Delays: 2008 Statistics",
+          "url": "https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf",
+          "net_usd": 201576.21259999965
+        },
+        {
+          "hours": 15.0,
+          "what": "passengers on cancelled flights, 2008, modeled",
+          "ref": "Sherry and others, Passenger Trip Delays: 2008 Statistics",
+          "url": "https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf",
+          "net_usd": 226698.18999999968
+        },
+        {
+          "hours": 7.5,
+          "what": "disrupted passengers, 2007, modeled",
+          "ref": "Barnhart and others, Analysis of Passenger Delays and the Tarmac Delay Rule",
+          "url": "https://nextor.umd.edu/files/2019/02/2015_NRS_Barnhart-2dwakqp.pdf",
+          "net_usd": 81763.70499999984
+        }
+      ]
+    },
+    {
+      "optimized": "opt_lgbm_graph",
+      "baseline": "arrivals_first",
+      "passenger_delay_h": {
+        "baseline": 449098.0,
+        "optimized": 313613.0
+      },
+      "cancelled_movements": {
+        "baseline": 0.0,
+        "optimized": 15016.9
+      },
+      "delay_hours_avoided": 135485.0,
+      "extra_cancelled_movements": 15016.9,
+      "gross_usd": 8158906.7,
+      "cancellation_usd": 3617270.872,
+      "net_usd": 4541635.828,
+      "break_even_h": 9.022168356984464,
+      "sensitivity": [
+        {
+          "burden_h": 2,
+          "low_usd": 5244088.176,
+          "central_usd": 6350271.264,
+          "high_usd": 7859277.936000001
+        },
+        {
+          "burden_h": 4,
+          "low_usd": 3750507.302,
+          "central_usd": 4541635.828,
+          "high_usd": 5620858.822000001
+        },
+        {
+          "burden_h": 6,
+          "low_usd": 2256926.4280000003,
+          "central_usd": 2733000.392,
+          "high_usd": 3382439.7080000006
+        },
+        {
+          "burden_h": 8,
+          "low_usd": 763345.5540000005,
+          "central_usd": 924364.9560000002,
+          "high_usd": 1144020.5940000005
+        },
+        {
+          "burden_h": 10,
+          "low_usd": -730235.3199999994,
+          "central_usd": -884270.4799999995,
+          "high_usd": -1094398.5199999977
+        },
+        {
+          "burden_h": 12,
+          "low_usd": -2223816.193999999,
+          "central_usd": -2692905.916,
+          "high_usd": -3332817.6339999996
+        }
+      ],
+      "at_published_delays": [
+        {
+          "hours": 13.7,
+          "what": "passengers on cancelled flights, 2007, modeled",
+          "ref": "Sherry and others, Passenger Trip Delays: 2008 Statistics",
+          "url": "https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf",
+          "net_usd": -4230246.036599998
+        },
+        {
+          "hours": 15.0,
+          "what": "passengers on cancelled flights, 2008, modeled",
+          "ref": "Sherry and others, Passenger Trip Delays: 2008 Statistics",
+          "url": "https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf",
+          "net_usd": -5405859.069999999
+        },
+        {
+          "hours": 7.5,
+          "what": "disrupted passengers, 2007, modeled",
+          "ref": "Barnhart and others, Analysis of Passenger Delays and the Tarmac Delay Rule",
+          "url": "https://nextor.umd.edu/files/2019/02/2015_NRS_Barnhart-2dwakqp.pdf",
+          "net_usd": 1376523.8150000004
+        }
+      ]
+    }
+  ]
+}
