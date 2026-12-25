@@ -58,5 +58,7 @@ export function Controls({ p, skip = 15, children, ...line }: { p: Player; skip?
 
 /** Reads the current result back in plain words. Every sentence is computed from the data on screen. */
 export const Means = ({ title = 'What this means', lines, children }: { title?: string; lines?: string[]; children?: ReactNode }) => <div className="means" aria-live="polite"><h4>{title}</h4>{lines && <p>{lines.join(' ')}</p>}{children}</div>;
+/** Unit of a table column, under its heading. */
+export const Unit = ({ children }: { children: ReactNode }) => <small className="unit">{children}</small>;
 /** Which experiment a result comes from. */
 export const Phase = ({ n }: { n: 1 | 2 }) => <p className={`phase p${n}`}>{n === 1 ? 'Phase 1: simulated disruptions' : 'Phase 2: historical replays'}<Info k={n === 1 ? 'phase1' : 'phase2'} /></p>;
