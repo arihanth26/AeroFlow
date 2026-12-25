@@ -20,6 +20,7 @@ from aeroflow.io import read_json
 
 D, R = Path("web/public/data"), Path("report")
 EDA, NET, RES, CASES, PAR = (read_json(D / f"{n}.json") for n in ("eda", "network", "results", "cases", "pareto"))
+ECO = read_json(D / "economic_impact.json") if (D / "economic_impact.json").exists() else None
 SC = {k: read_json(D / "scenarios" / f"{k}.json") for k in ("atl", "ord", "dfw", "den")}
 POL = {"original_fcfs": "Original schedule", "arrivals_first": "Arrivals first", "greedy_downstream": "Greedy by later legs",
        "ration_by_schedule": "Ration by schedule", "milp_once": "Optimized once", "milp_no_forecast": "Optimized, no forecast",
@@ -200,6 +201,30 @@ def replay_context():
         "rp_mids": n(max(v["solver"]["median_s"] for v in P.values() if "solver" in v), 1)}
 
 
+def usd(x, d=2):
+    return f"{'-' if x < 0 else ''}\\${abs(x) / 1e6:,.{d}f} million"
+
+
+def economic_context():
+    c, s, v = ECO["comparisons"][0], ECO["source"], ECO["value_of_time"]
+    m = [e["net_usd"] for e in c["at_published_delays"]]
+    return {
+        "ec_net": usd(c["net_usd"]), "ec_kind": "benefit" if c["net_usd"] >= 0 else "loss", "ec_gross": usd(c["gross_usd"]), "ec_burden": usd(c["cancellation_usd"]),
+        "ec_dh": n(c["delay_hours_avoided"]), "ec_dn": n(c["extra_cancelled_movements"]), "ec_t": n(ECO["cancellation_burden_h"]),
+        "ec_v": f"\\${v['central']:.2f}", "ec_lo": f"\\${v['low']:.2f}", "ec_hi": f"\\${v['high']:.2f}", "ec_year": ECO["price_year"],
+        "ec_even": n(c["break_even_h"], 1) if c["break_even_h"] else "no threshold", "ec_url": s["url"],
+        "ec_hb": n(c["passenger_delay_h"]["baseline"]), "ec_ho": n(c["passenger_delay_h"]["optimized"]),
+        "ec_nb": n(c["cancelled_movements"]["baseline"]), "ec_no": n(c["cancelled_movements"]["optimized"]),
+        "ec_h07": c["at_published_delays"][0]["hours"], "ec_h08": n(c["at_published_delays"][1]["hours"], 1), "ec_hd": c["at_published_delays"][2]["hours"],
+        "ec_n07": usd(m[0]), "ec_n08": usd(m[1]), "ec_nd": usd(m[2]),
+        "ec_sens": table(["Assumed hours per cancelled passenger", f"Lower value, \\${v['low']:.2f}", f"Central value, \\${v['central']:.2f}", f"Upper value, \\${v['high']:.2f}"],
+                         [[r["burden_h"], *(n(r[f"{k}_usd"] / 1e6, 2) for k in ("low", "central", "high"))] for r in c["sensitivity"]]),
+        "ec_comp": table(["Plan against baseline", "Delay avoided, h", "Extra cancelled", "Gross", "Cancellation", "Net", "Break-even, h"], [
+            [f"{RP[x['optimized']]} vs {RP[x['baseline']].lower()}", n(x["delay_hours_avoided"]), n(x["extra_cancelled_movements"]),
+             *(n(x[k] / 1e6, 2) for k in ("gross_usd", "cancellation_usd", "net_usd")), n(x["break_even_h"], 1) if x["break_even_h"] else "none"]
+            for x in ECO["comparisons"]])}
+
+
 def context():
     q, a, d = EDA["quality"], SC["atl"], SC["den"]
     ka, kd = a["policies"], d["policies"]
@@ -264,6 +289,8 @@ def context():
             "reps": r["shared_replications"]}
     if RES.get("replay"):
         ctx |= replay_context()
+    if ECO:
+        ctx |= economic_context()
     return ctx
 
 

@@ -179,6 +179,46 @@ The graph network's error is {{rp_rmse}}% lower than the typical recovery foreca
 
 The median solve took at most {{rp_mids}} seconds for any policy, and the slowest took {{rp_slow}} seconds.
 
+## Estimated economic impact
+
+**Purpose.** This section expresses the replay results as the value of passenger time. It was calculated after the experiments. It did not influence any plan, score or choice of model, and the optimizer's objective is unchanged.
+
+**Value of time.** The FAA's benefit-cost guidance [12] gives {{ec_v}} per passenger-hour for intercity air and high-speed rail travel, averaged over trip purposes, with a range of {{ec_lo}} to {{ec_hi}} (Appendix F, Table F-2). These are mid-{{ec_year}} dollars. All amounts below stay in {{ec_year}} dollars, with no inflation adjustment.
+
+**Method.** Let $H_b$ and $H_o$ be passenger delay hours per event under the baseline and the optimized plan, $N_b$ and $N_o$ the cancelled passenger movements, $V_t$ the value of an hour, and $T_c$ the hours a cancellation is assumed to cost each passenger. Then
+
+$$\Delta H_p = H_b-H_o,\qquad \Delta N_c = N_o-N_b,$$
+
+$$B_{\mathrm{gross}} = V_t\,\Delta H_p,\qquad C_{\mathrm{cancel}} = V_t\,T_c\,\Delta N_c,\qquad B_{\mathrm{net}} = V_t\left(\Delta H_p-T_c\,\Delta N_c\right).$$
+
+Positive values are benefits and negative values are losses.
+
+**What the inputs mean.** Passenger delay hours are estimated passengers times hours of late arrival, summed over flights that operated and averaged over draws and events. A cancelled flight adds nothing to them, so its passengers are charged only once, through $T_c$. The two plans therefore serve different sets of flights: part of $\Delta H_p$ arises because cancelled flights leave the total, and $T_c$ must stand for the whole delay of their passengers. Late arrival already includes circling. The combined cost is not converted to dollars, because it mixes lateness, circling and an assumed cancellation price. Counts are passenger movements, not unique people: someone booked on two cancelled legs of a trip counts twice, and later legs cancelled with an aircraft's rotation are included.
+
+**Central estimate.** Against arrivals first, the plan with the graph network forecast lowered passenger delay from {{ec_hb}} to {{ec_ho}} hours per event and raised cancelled movements from {{ec_nb}} to {{ec_no}}. We set $T_c$ to {{ec_t}} hours, the same 240 minutes the optimizer uses.
+
+- Gross passenger time benefit: {{ec_dh}} hours at {{ec_v}}, or {{ec_gross}} per event.
+- Estimated cancellation burden: {{ec_dn}} movements, {{ec_t}} hours each, or {{ec_burden}} per event.
+- Net passenger time {{ec_kind}}: {{ec_net}} per event.
+
+**Sensitivity.** Net passenger time benefit per event, in millions of {{ec_year}} dollars, by assumed burden and FAA value of time:
+
+{{ec_sens}}
+
+**Break-even.** The net benefit is zero at
+
+$$T_{\text{break-even}}=\frac{\Delta H_p}{\Delta N_c}={{ec_even}}\ \text{hours}.$$
+
+If each additional cancelled passenger loses more time than this on average, the estimate becomes a loss.
+
+**The assumption matters more than the price of time.** Four hours is not an FAA figure and not an observed delay. Published models suggest longer delays. Sherry and others [13] estimated {{ec_h07}} hours for passengers on cancelled flights in 2007 and {{ec_h08}} in 2008, with rebooking capped at 15 hours. At those values the net result would be {{ec_n07}} and {{ec_n08}} per event. Barnhart and others [14] report {{ec_hd}} hours per disrupted passenger in 2007, which would give {{ec_nd}}. These are older national averages, not measurements of the events replayed here. They show that the optimized plan's benefit to passengers depends on quick rebooking, and that a planner with a higher cancellation price could choose differently.
+
+**Other comparisons.** Averages per event, with amounts in millions of {{ec_year}} dollars and {{ec_t}} hours per cancelled passenger. The rows overlap and must not be added. A negative cancellation amount means fewer cancellations than the baseline.
+
+{{ec_comp}}
+
+**Scope.** This is a modeled, counterfactual value of passenger time. It leaves out airline operating costs, fuel, crews, maintenance, compensation, rebooking, hotels, missed connections and cargo. The events were selected because capacity fell sharply, so the figures cannot be scaled to a year or to other airports.
+
 # Observed disruption days
 
 These are recorded outcomes, not simulations. Days run from 09:00 UTC. The FAA traced the first event to a damaged database file [11].
@@ -225,3 +265,6 @@ Code, tests and configuration are at <https://github.com/arihanth26/AeroFlow>. `
 9. R. T. Rockafellar and S. Uryasev. Optimization of conditional value-at-risk. *Journal of Risk* 2(3):21-42, 2000.
 10. Q. Huangfu and J. A. J. Hall. Parallelizing the dual revised simplex method. *Mathematical Programming Computation* 10(1):119-142, 2018.
 11. Federal Aviation Administration. FAA NOTAM statement, January 2023. <https://www.faa.gov/newsroom/faa-statement-system-outage>
+12. Federal Aviation Administration. *FAA Airport Benefit-Cost Analysis Guidance*, Appendix F, Table F-2, 2026. <{{ec_url}}>
+13. L. Sherry, G. Calderon-Meza, L. Nath and D. Wang. Passenger trip delays: 2008 statistics. Center for Air Transportation Systems Research. <https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf>
+14. C. Barnhart, D. Fearing, S. Vanderboll, V. Vaze and C. Yan. Analysis of passenger delays and the tarmac delay rule. NEXTOR symposium, 2015. <https://nextor.umd.edu/files/2019/02/2015_NRS_Barnhart-2dwakqp.pdf>

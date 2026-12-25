@@ -25,6 +25,11 @@ export const EQ = {
   start: ['s_k=\\max\\left(r_k,\\;s_{k-1}+\\tau_{k-1}\\right)', 'a movement starts when it is ready and the runway is free'],
   paired: ['\\bar{\\Delta}=\\frac{1}{n}\\sum_{e=1}^{n}\\left(J_e^{A}-J_e^{B}\\right)', 'average cost difference between two plans over the same events'],
   ci: ['\\big[\\hat{q}_{0.025}(\\bar{\\Delta}^{*}),\\;\\hat{q}_{0.975}(\\bar{\\Delta}^{*})\\big]', 'the middle 95 percent of resampled average differences'],
+  econ_delta: ['\\Delta H_p = H_b-H_o, \\qquad \\Delta N_c = N_o-N_b', 'delay hours avoided, and extra cancelled passengers'],
+  econ_gross: ['B_{\\mathrm{gross}} = V_t\\,\\Delta H_p', 'gross benefit equals value of time times delay hours avoided'],
+  econ_cancel: ['C_{\\mathrm{cancel}} = V_t\\,T_c\\,\\Delta N_c', 'cancellation burden equals value of time times assumed hours times extra cancelled passengers'],
+  econ_net: ['B_{\\mathrm{net}} = V_t\\left(\\Delta H_p-T_c\\,\\Delta N_c\\right)', 'net benefit equals value of time times delay hours avoided minus cancellation hours'],
+  econ_even: ['T_{\\text{break-even}} = \\frac{\\Delta H_p}{\\Delta N_c}', 'break-even hours equal delay hours avoided divided by extra cancelled passengers'],
 } as const;
 export type Eq = keyof typeof EQ;
 const done = new Map<string, string | null>();

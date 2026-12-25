@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 (cd web && npm ci --silent && npm test && npm run build)
-for f in index.html report.pdf data/results.json data/scenarios/atl.json; do test -s "web/dist/$f"; done
+for f in index.html report.pdf data/results.json data/economic_impact.json data/scenarios/atl.json; do test -s "web/dist/$f"; done
 tmp=$(mktemp -d); trap 'git worktree remove --force "$tmp" 2>/dev/null || true' EXIT
 git fetch -q origin +gh-pages:refs/remotes/origin/gh-pages
 git worktree add -q --detach "$tmp" origin/gh-pages

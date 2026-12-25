@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import sys
 from pathlib import Path
 
@@ -15,6 +16,7 @@ import polars as pl
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from aeroflow.data import airports as AP
+from aeroflow.evaluation import economic_impact
 from aeroflow.io import read_json, write_json
 from aeroflow.optimization.policies import CapacityForecast, MilpController, make
 from aeroflow.orchestration.pipeline import Run
@@ -209,13 +211,25 @@ def case(lf, day, hub) -> dict:
             "carriers_week": al.to_dicts()}
 
 
+def economics():
+    """Dollar value of passenger time, from the replay averages just published in results.json."""
+    r = read_json(OUT / "results.json")["replay"]
+    if r:
+        rec = Path("report/results/replay_run.jsonl")
+        write_json(OUT / "economic_impact.json", economic_impact.report(r, {
+            "source": "web/public/data/results.json, replay", "record": str(rec), "record_sha256": hashlib.sha256(rec.read_bytes()).hexdigest()}))
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--config", default="configs/full.yaml")
     a.add_argument("--run-id", default="full")
     a.add_argument("--skip-scenarios", action="store_true")
     a.add_argument("--results-only", action="store_true", help="refresh results.json from finished stages")
+    a.add_argument("--economics-only", action="store_true", help="refresh economic_impact.json from results.json")
     v = a.parse_args()
+    if v.economics_only:
+        return economics()
     run = Run(v.config, v.run_id)
 
     def rep(n):
@@ -232,6 +246,7 @@ def main():
         "forecast": rep("forecast_final"), "selection": rep("selection"), "recovery": rep("recovery_final"),
         "recovery_val": rep("recovery_val"), "replay": rep("replay_final"), "replay_val": rep("replay_val"),
         "replay_selection": rep("replay_selection"), "loads": rep("loads"), "queue_check": rep("queue_check"), "weather": rep("weather")})
+    economics()
     if v.results_only:
         return
     lf, p = pl.scan_parquet(run.work / "flights.parquet"), run.load("panel")

@@ -45,6 +45,9 @@ export const TERMS = {
   service_recovery: ['Service recovery', 'Time until 98% of the flights due at the airport have been served. Cancelled flights never count as served.'],
   backlog_recovery: ['Backlog recovery', 'Like queue recovery, but it also counts aircraft held elsewhere.'],
   montecarlo: ['Random draws', 'Repeated simulations with small random differences, shared by every plan so the comparison is fair.'],
+  econ_time: ['Estimated passenger time value', 'Uses FAA guidance, in 2023 dollars, and an assumed cancellation burden. Actual financial impacts may differ.'],
+  econ_gross: ['Gross passenger time benefit', 'Hours of delay avoided on flights that operated, times the FAA value of an hour.'],
+  econ_burden: ['Estimated cancellation burden', 'Extra cancelled passengers, times the hours each is assumed to lose, times the FAA value of an hour.'],
   forecast_cost: ['Decision cost', 'What happens when the optimizer acts on this forecast. A more accurate forecast is not always a more useful one.'],
 } as const;
 export type Term = keyof typeof TERMS;

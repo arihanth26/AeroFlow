@@ -47,6 +47,8 @@ export function useData<T>(file: string): { data?: T; error?: string } {
   return s.file === file ? s : {};
 }
 export const fmt = (n: number, d = 0) => n.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
+/** Dollars in millions, with the sign in front. */
+export const usd = (n: number, unit = 'M') => (n < 0 ? '-$' : '$') + fmt(Math.abs(n) / 1e6, 2) + unit;
 export const hm = (min: number) => { const v = Math.round(min), h = Math.floor(v / 60), m = v % 60; return h && m ? `${h} h ${m} min` : h ? `${h} h` : `${m} min`; };
 const ZONE: Record<string, [string, string]> = { atl: ['America/New_York', 'Atlanta'], ord: ['America/Chicago', 'Chicago'], dfw: ['America/Chicago', 'Dallas'], den: ['America/Denver', 'Denver'] };
 export const city = (sc: Scenario) => ZONE[sc.id]?.[1] ?? sc.hub;
