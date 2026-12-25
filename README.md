@@ -17,6 +17,8 @@ All results below come from finished runs.
 - **Network information improves forecasts, slightly but consistently.** A graph network beats the same model without its edges at every horizon, by 0.11 to 0.23 minutes of average error.
 - **Optimization cuts delay sharply.** Across 24 held-out disruptions it removed 63% of the extra delay, at the price of 120 cancelled flights on average.
 - **A simple rule still scored better on total cost.** Landing aircraft before takeoffs, at every airport, cut cost by 12.5% against 7.1% for the optimizer. This depends on the assumed price of circling: below about 1.6 ground minutes per minute, the optimizer wins.
+- **Together they do better.** On 100 real capacity losses, an optimizer that keeps the landing rule and uses learned forecasts cost 16% less than the rule alone (95% interval 8% to 24%). It cancelled 156 flights per event, and the rule alone still won in more than a quarter of events.
+- **Better forecasts help decisions, up to a point.** The graph network's error was 18% lower than a typical-recovery forecast, but its plans cost only 4% less.
 - **Planning for uncertainty did not help here.** Scenario and risk-averse versions did no better than planning for the average disruption.
 - **One example.** In a simulated 60% capacity cut at Atlanta, extra delay fell from 1,473 to 664 hours and the longest runway queue from 179 to 54 aircraft. The price was 157 cancelled flights.
 - **It can also backfire.** When Denver closed for only 90 minutes, the optimizer planned for a longer closure, cancelled 348 flights and cost more than doing nothing.
@@ -55,6 +57,26 @@ Real timetable of 14 June 2024, assumed capacity cuts, one simulated day each.
 | Ration by schedule | -5,891 | [-9,861, -2,196] | 0 | 11.4 | none |
 | Original schedule | 0 | [0, 0] | 0 | 10.5 | none |
 | Optimized, persistence | 534 | [-14,672, 13,306] | 319 | 3.3 | 1.36 |
+
+## Real capacity losses, replayed
+
+Costs are passenger-weighted delay minutes per event. Intervals resample whole days. All plans except the one marked keep the arrivals-first rule.
+
+| Policy | Cost, k min | Change, k min | 95% interval | Cancelled | Passenger delay, k h | Passengers cancelled |
+|:--|--:|--:|--:|--:|--:|--:|
+| Perfect information | 188.1 | -104.7 | [-135.1, -73.7] | 163 | 287 | 15,077 |
+| Graph network, scenarios | 202.2 | -90.6 | [-116.9, -64.1] | 153 | 316 | 14,308 |
+| Graph network | 202.3 | -90.5 | [-117.0, -63.9] | 156 | 315 | 14,629 |
+| LightGBM, with network | 202.6 | -90.2 | [-117.7, -62.9] | 157 | 314 | 15,017 |
+| LightGBM, own airport | 202.8 | -90.0 | [-117.3, -62.8] | 157 | 314 | 14,926 |
+| Graph network, no edges | 202.9 | -89.9 | [-116.5, -63.1] | 162 | 313 | 15,404 |
+| Graph network, flights equal | 207.0 | -85.8 | [-111.6, -59.6] | 150 | 314 | 17,159 |
+| Typical recovery | 210.6 | -82.2 | [-105.6, -58.3] | 109 | 346 | 10,719 |
+| Persistence | 213.7 | -79.0 | [-105.7, -51.7] | 216 | 304 | 22,874 |
+| No forecast | 218.6 | -74.2 | [-93.5, -54.4] | 68 | 378 | 6,617 |
+| Arrivals first | 241.4 | -51.4 | [-59.2, -43.3] | 0 | 449 | 0 |
+| Typical recovery, no landing rule | 246.6 | -46.2 | [-65.8, -26.0] | 111 | 336 | 10,790 |
+| Original schedule | 292.8 | 0.0 | [0.0, 0.0] | 0 | 438 | 0 |
 
 ## Forecasting
 
@@ -111,9 +133,9 @@ On a Slurm cluster, `bash slurm/preflight.sh` shows limits, `bash slurm/submit.s
 
 - Records cover domestic flights of reporting airlines. Traffic and capacity are lower bounds.
 - Queues are simulated. Disruption size, length and prices are assumptions.
-- Every flight counts equally, because passenger loads are not in the data.
-- Forecasts do not yet drive the optimizer. That link is the next step.
+- Passenger and cargo loads are monthly averages for each airline and route, not counts for each flight.
+- Cancellations are priced at 240 delay minutes. This is an assumption, and the ranking depends on it.
 
 ## Sources
 
-Flights: [Bureau of Transportation Statistics](https://transtats.bts.gov/). Weather: [NOAA Integrated Surface Database](https://registry.opendata.aws/noaa-isd/). Airport coordinates: [airportsdata](https://pypi.org/project/airportsdata/). Methods and references are in the report.
+Flights: [Bureau of Transportation Statistics](https://transtats.bts.gov/) (On-Time Performance and T-100). Weather: [NOAA Integrated Surface Database](https://registry.opendata.aws/noaa-isd/). Airport coordinates: [airportsdata](https://pypi.org/project/airportsdata/). Methods and references are in the report.

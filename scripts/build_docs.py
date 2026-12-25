@@ -149,6 +149,57 @@ def recovery_table():
         for k in sorted(P, key=lambda k: P[k]["cost_min"]["mean"])])
 
 
+RP = {"original_fcfs": "Original schedule", "arrivals_first": "Arrivals first", "opt_fcfs_climatology": "Typical recovery, no landing rule",
+      "opt_unweighted_gnn": "Graph network, flights equal", "opt_none": "No forecast", "opt_persistence": "Persistence",
+      "opt_climatology": "Typical recovery", "opt_lgbm_local": "LightGBM, own airport", "opt_lgbm_graph": "LightGBM, with network",
+      "opt_gnn_no_edges": "Graph network, no edges", "opt_gnn": "Graph network", "opt_gnn_scenarios": "Graph network, scenarios",
+      "opt_oracle": "Perfect information"}
+
+
+def replay_table():
+    P = RES["replay"]["policies"]
+    return table(["Policy", "Cost, k min", "Change, k min", "95% interval", "Cancelled", "Passenger delay, k h", "Passengers cancelled"], [
+        [RP[k], n(v["cost_min"]["mean"] / 1000, 1), n(v["cost_min"]["vs_original"] / 1000, 1),
+         f"[{n(v['cost_min']['ci95'][0] / 1000, 1)}, {n(v['cost_min']['ci95'][1] / 1000, 1)}]", n(v["cancelled"]["mean"]),
+         n(v["pax_delay_h"]["mean"] / 1000), n(v["pax_cancelled"]["mean"])]
+        for k, v in sorted(P.items(), key=lambda x: x[1]["cost_min"]["mean"])])
+
+
+def accuracy_table():
+    R = RES["replay"]
+    o = R["policies"]["opt_oracle"]["cost_min"]["mean"]
+    return table(["Forecast", "Error (RMSE)", "Cost above perfect information, min"], [
+        [RP[f"opt_{k}"], n(v["rmse"], 4), n(R["policies"][f"opt_{k}"]["cost_min"]["mean"] - o)]
+        for k, v in sorted(R["accuracy"].items(), key=lambda x: x[1]["rmse"])])
+
+
+def replay_context():
+    R, L = RES["replay"], RES["loads"]
+    P, D = R["policies"], R["paired"]
+
+    def pair(a, b, k="cost_min"):
+        x = D[f"{a} minus {b}"][k]
+        return f"{n(x['diff'])} minutes [{n(x['ci95'][0])}, {n(x['ci95'][1])}]"
+    g, a, c = P["opt_gnn"], P["arrivals_first"], P["opt_climatology"]
+    dd = D["opt_gnn minus arrivals_first"]["cost_min"]
+    return {
+        "rp_n": R["episodes"], "rp_days": R["days"], "rp_reps": R["replications"], "rp_val": RES["replay_val"]["episodes"],
+        "rp_table": replay_table(), "rp_acc": accuracy_table(), "rp_pct": n(100 * (1 - g["cost_min"]["mean"] / a["cost_min"]["mean"])),
+        "rp_lo": n(-100 * dd["ci95"][1] / a["cost_min"]["mean"]), "rp_hi": n(-100 * dd["ci95"][0] / a["cost_min"]["mean"]),
+        "rp_opct": n(100 * (1 - g["cost_min"]["mean"] / P["original_fcfs"]["cost_min"]["mean"])),
+        "rp_canc": n(g["cancelled"]["mean"]), "rp_pcanc": n(g["pax_cancelled"]["mean"], 0), "rp_pdel": n(100 * (1 - g["pax_delay_h"]["mean"] / a["pax_delay_h"]["mean"])),
+        "rp_win": n(100 * R["wins_vs_arrivals_first"]["opt_gnn"]), "rp_af": pair("opt_gnn", "arrivals_first"),
+        "rp_rule": pair("opt_climatology", "opt_fcfs_climatology"), "rp_clim": pair("opt_gnn", "opt_climatology"),
+        "rp_none": pair("opt_gnn", "opt_none"), "rp_edges": pair("opt_gnn", "opt_gnn_no_edges"), "rp_scen": pair("opt_gnn_scenarios", "opt_gnn"),
+        "rp_voi": n(-D["opt_oracle minus opt_gnn"]["cost_min"]["diff"]), "rp_w": pair("opt_gnn", "opt_unweighted_gnn"),
+        "rp_wpax": n(-D["opt_gnn minus opt_unweighted_gnn"]["pax_cancelled"]["diff"]),
+        "rp_rmse": n(100 * (1 - R["accuracy"]["gnn"]["rmse"] / R["accuracy"]["climatology"]["rmse"])),
+        "rp_cpct": n(100 * (1 - g["cost_min"]["mean"] / c["cost_min"]["mean"])), "pax_mean": n(L["mean_pax"]),
+        "cargo_med": n(L["median_cargo_lb"]), "load_match": n(100 * L["matched_by_carrier_route_month"], 2),
+        "rp_slow": n(max(v["solver"]["max_s"] for v in P.values() if "solver" in v)),
+        "rp_mids": n(max(v["solver"]["median_s"] for v in P.values() if "solver" in v), 1)}
+
+
 def context():
     q, a, d = EDA["quality"], SC["atl"], SC["den"]
     ka, kd = a["policies"], d["policies"]
@@ -211,6 +262,8 @@ def context():
             "edge_lo": n(-g["1"]["diff"], 2), "edge_hi": n(-g["6"]["diff"], 2),
             "edge_pct": n(-100 * g["6"]["diff"] / d["6"]["gnn_no_edges"]["mae"], 1), "eps": r["episodes"],
             "reps": r["shared_replications"]}
+    if RES.get("replay"):
+        ctx |= replay_context()
     return ctx
 
 

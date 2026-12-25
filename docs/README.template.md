@@ -17,6 +17,8 @@ A single disruption can ripple across an entire aviation network. AeroFlow uses 
 - **Network information improves forecasts, slightly but consistently.** A graph network beats the same model without its edges at every horizon, by {{edge_lo}} to {{edge_hi}} minutes of average error.
 - **Optimization cuts delay sharply.** Across {{eps}} held-out disruptions it removed {{m_cut}}% of the extra delay, at the price of {{m_canc}} cancelled flights on average.
 - **A simple rule still scored better on total cost.** Landing aircraft before takeoffs, at every airport, cut cost by {{a_pct}}% against {{m_pct}}% for the optimizer. This depends on the assumed price of circling: below about {{even}} ground minutes per minute, the optimizer wins.
+- **Together they do better.** On {{rp_n}} real capacity losses, an optimizer that keeps the landing rule and uses learned forecasts cost {{rp_pct}}% less than the rule alone (95% interval {{rp_lo}}% to {{rp_hi}}%). It cancelled {{rp_canc}} flights per event, and the rule alone still won in more than a quarter of events.
+- **Better forecasts help decisions, up to a point.** The graph network's error was {{rp_rmse}}% lower than a typical-recovery forecast, but its plans cost only {{rp_cpct}}% less.
 - **Planning for uncertainty did not help here.** Scenario and risk-averse versions did no better than planning for the average disruption.
 - **One example.** In a simulated 60% capacity cut at Atlanta, extra delay fell from {{atl_x0}} to {{atl_x1}} hours and the longest runway queue from {{atl_q0}} to {{atl_q1}} aircraft. The price was {{atl_c}} cancelled flights.
 - **It can also backfire.** When Denver closed for only 90 minutes, the optimizer planned for a longer closure, cancelled {{den_c}} flights and cost more than doing nothing.
@@ -30,6 +32,12 @@ Real timetable of 14 June 2024, assumed capacity cuts, one simulated day each.
 ## Eleven policies on held-out disruptions
 
 {{recovery_table}}
+
+## Real capacity losses, replayed
+
+Costs are passenger-weighted delay minutes per event. Intervals resample whole days. All plans except the one marked keep the arrivals-first rule.
+
+{{rp_table}}
 
 ## Forecasting
 
@@ -77,9 +85,9 @@ On a Slurm cluster, `bash slurm/preflight.sh` shows limits, `bash slurm/submit.s
 
 - Records cover domestic flights of reporting airlines. Traffic and capacity are lower bounds.
 - Queues are simulated. Disruption size, length and prices are assumptions.
-- Every flight counts equally, because passenger loads are not in the data.
-- Forecasts do not yet drive the optimizer. That link is the next step.
+- Passenger and cargo loads are monthly averages for each airline and route, not counts for each flight.
+- Cancellations are priced at 240 delay minutes. This is an assumption, and the ranking depends on it.
 
 ## Sources
 
-Flights: [Bureau of Transportation Statistics](https://transtats.bts.gov/). Weather: [NOAA Integrated Surface Database](https://registry.opendata.aws/noaa-isd/). Airport coordinates: [airportsdata](https://pypi.org/project/airportsdata/). Methods and references are in the report.
+Flights: [Bureau of Transportation Statistics](https://transtats.bts.gov/) (On-Time Performance and T-100). Weather: [NOAA Integrated Surface Database](https://registry.opendata.aws/noaa-isd/). Airport coordinates: [airportsdata](https://pypi.org/project/airportsdata/). Methods and references are in the report.
