@@ -199,7 +199,7 @@ Perfect information about capacity would lower cost by a further {{f_or}}%.
 
 ## Splitting the problem: a preliminary test
 
-H5 asks whether solving each airport community separately saves time at acceptable quality. We tried it on only {{h5_n}} events, with a target of {{h5_lim}} seconds per problem, so the result is inconclusive. Splitting was slower for every small network. On the two largest it was faster, {{h5_20}} seconds at 20 airports and {{h5_50}} at 50, where solving the whole problem found a plan in only {{h5_found}}% of cases. Plan cost ranged from {{h5_best}}% lower to {{h5_worst}}% higher than the whole problem. Four events cannot establish that the method scales.
+H5 asks whether solving each airport community separately saves time at acceptable quality. We tried it on only {{h5_n}} events, with a target of {{h5_lim}} seconds per problem, so the result is inconclusive. Splitting was slower for all eight smaller problems. On the two largest it was faster, {{h5_20}} seconds at 20 airports and {{h5_50}} at 50, where solving the whole problem found a plan in only {{h5_found}}% of cases. Plan cost ranged from {{h5_best}}% lower to {{h5_worst}}% higher than the whole problem. Four events cannot establish that the method scales.
 
 ## Earlier benchmark: {{rp_n}} real capacity losses
 

@@ -41,7 +41,7 @@ Brackets hold 95% intervals that resample whole days. The first strategy has the
 - **Predicting how long a disruption lasts.** A 25% smaller error made plans only 1.0% cheaper than historical averages did.
 - **Planning for many futures** lowered cost by 0.3%, and **planning for five airports at once** raised it by 2.1%.
 - **It can backfire.** When a simulated closure at Denver lasted only 90 minutes, the optimizer planned for a longer one, cancelled 348 flights and cost more than doing nothing.
-- **Splitting the network is inconclusive.** It was tried on only 4 events. It was faster on the largest networks, slower on small ones, and plan quality varied.
+- **Splitting the network is inconclusive.** It was tried on only 4 events. It was faster only on the two largest of ten problem sizes, and plan quality varied.
 
 ## Experimental timeline
 
