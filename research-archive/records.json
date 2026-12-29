@@ -1,0 +1,219 @@
+{
+ "archives": [
+  {
+   "path": "phase1/reports.tar.xz",
+   "files": 64,
+   "bytes": 47436,
+   "unpacked_bytes": 313236,
+   "sha256": "ff6c9b4835e179f65555242a11bcd2da33b49938f6861867dfdbbd5e7ddb1c26",
+   "source": "full",
+   "redacted_files": 1
+  },
+  {
+   "path": "phase2/reports.tar.xz",
+   "files": 13,
+   "bytes": 46384,
+   "unpacked_bytes": 334629,
+   "sha256": "662697c2ae3b9c6379df7279d8d995e856e75633568586a4bcf825c077080f48",
+   "source": "full",
+   "redacted_files": 1
+  },
+  {
+   "path": "environment/logs.tar.xz",
+   "files": 17,
+   "bytes": 26648,
+   "unpacked_bytes": 94607,
+   "sha256": "2b82509452a45e4c170e2abb96c6cb235cce3940a5d2a4fc70de7b8d65fa9b09",
+   "source": "logs"
+  },
+  {
+   "path": "phase2/p2_scale.tar.xz",
+   "files": 80,
+   "bytes": 7056,
+   "unpacked_bytes": 31331,
+   "sha256": "c86946f7ecfc5d82133b0e7469158ad46e626cd2b1543c103081b89d9a65c0ca",
+   "source": "runs/full/p2_scale",
+   "redacted_files": 0
+  },
+  {
+   "path": "phase2/p2_search.tar.xz",
+   "files": 2448,
+   "bytes": 917268,
+   "unpacked_bytes": 7477850,
+   "sha256": "399d94a9086d02ada7dd58b01f14affc1d6ca037dfd5a7cb4ffbbf70d064e4df",
+   "source": "runs/full/p2_search",
+   "redacted_files": 0
+  },
+  {
+   "path": "phase2/p2_test.tar.xz",
+   "files": 7770,
+   "bytes": 5510980,
+   "unpacked_bytes": 44109923,
+   "sha256": "37dbf3ec5bb3fd1f8be490678da4646dd785c037941c310e69d925d580d07769",
+   "source": "runs/full/p2_test",
+   "redacted_files": 0
+  },
+  {
+   "path": "phase2/p2_val.tar.xz",
+   "files": 2448,
+   "bytes": 1422224,
+   "unpacked_bytes": 10920021,
+   "sha256": "8619701b93c7a70671c26e58a39963cafc0cacb86aae22ef2f03b761397f870b",
+   "source": "runs/full/p2_val",
+   "redacted_files": 0
+  },
+  {
+   "path": "phase1/recovery_final.tar.xz",
+   "files": 264,
+   "bytes": 539460,
+   "unpacked_bytes": 3884613,
+   "sha256": "4317745ab525e116d6aba224565400880bea4b9d17badc40c2e56f0015313f1a",
+   "source": "runs/full/recovery_final",
+   "redacted_files": 0
+  },
+  {
+   "path": "phase1/recovery_val.tar.xz",
+   "files": 264,
+   "bytes": 539804,
+   "unpacked_bytes": 3883011,
+   "sha256": "441797acd2300ed7c5e3ab590e8d826623ec293198b2189d400365fd87568a15",
+   "source": "runs/full/recovery_val",
+   "redacted_files": 0
+  },
+  {
+   "path": "phase1/replay_price_arrivals_first_1.0.tar.xz",
+   "files": 72,
+   "bytes": 55164,
+   "unpacked_bytes": 317353,
+   "sha256": "11e72a7e57ad7ec16ba331da90a8bbf4aff882610adf2e4a0a439c1889844cea",
+   "source": "runs/full/replay_price_arrivals_first_1.0",
+   "redacted_files": 0
+  },
+  {
+   "path": "phase1/replay_price_arrivals_first_1.5.tar.xz",
+   "files": 72,
+   "bytes": 55216,
+   "unpacked_bytes": 317874,
+   "sha256": "c22fddd3ecd38400f975fdc7e1cd89721f48faa17fcf38db4354dbca068deaea",
+   "source": "runs/full/replay_price_arrivals_first_1.5",
+   "redacted_files": 0
+  },
+  {
+   "path": "phase1/replay_price_arrivals_first_2.0.tar.xz",
+   "files": 72,
+   "bytes": 55184,
+   "unpacked_bytes": 317877,
+   "sha256": "c85ff9238c93d3eb67f6beb07462bb3796a6af1405a31fe68a0c158cb5ffd2d5",
+   "source": "runs/full/replay_price_arrivals_first_2.0",
+   "redacted_files": 0
+  },
+  {
+   "path": "phase1/replay_price_arrivals_first_3.0.tar.xz",
+   "files": 72,
+   "bytes": 55032,
+   "unpacked_bytes": 317477,
+   "sha256": "68083a291d206116fa379bb9ac6bb54ec17d0b5c931b9eefa4626591eadb40c0",
+   "source": "runs/full/replay_price_arrivals_first_3.0",
+   "redacted_files": 0
+  },
+  {
+   "path": "phase1/replay_price_fcfs_1.0.tar.xz",
+   "files": 72,
+   "bytes": 55108,
+   "unpacked_bytes": 317846,
+   "sha256": "039fd83ea01a8416cadc7201c4bb66c2cebfb30d93da774b58e35003b4efbd78",
+   "source": "runs/full/replay_price_fcfs_1.0",
+   "redacted_files": 0
+  },
+  {
+   "path": "phase1/replay_price_fcfs_1.5.tar.xz",
+   "files": 72,
+   "bytes": 55112,
+   "unpacked_bytes": 318304,
+   "sha256": "080dcd15d73d62fc6e4dade9cc2281dd3795db03dbe45d1ed8706ea7af80df65",
+   "source": "runs/full/replay_price_fcfs_1.5",
+   "redacted_files": 0
+  },
+  {
+   "path": "phase1/replay_price_fcfs_2.0.tar.xz",
+   "files": 72,
+   "bytes": 55000,
+   "unpacked_bytes": 318293,
+   "sha256": "915e6b776e2e6b8fd963fed0b4853768e8fd82939b8c9adc6d4476b707cae0c7",
+   "source": "runs/full/replay_price_fcfs_2.0",
+   "redacted_files": 0
+  },
+  {
+   "path": "phase1/replay_price_fcfs_3.0.tar.xz",
+   "files": 72,
+   "bytes": 55036,
+   "unpacked_bytes": 318158,
+   "sha256": "f223be7e44bb0c18c21cf57fdfe715599b0f41090c7c3b5594064baec6fd9b02",
+   "source": "runs/full/replay_price_fcfs_3.0",
+   "redacted_files": 0
+  },
+  {
+   "path": "phase1/replay_test.tar.xz",
+   "files": 1300,
+   "bytes": 846532,
+   "unpacked_bytes": 5308347,
+   "sha256": "a9ad30a783c5b35a68aaa48a164b05d12a18972343dea9c255ae2787ef5a8f8f",
+   "source": "runs/full/replay_test",
+   "redacted_files": 0
+  },
+  {
+   "path": "phase1/replay_val.tar.xz",
+   "files": 936,
+   "bytes": 615540,
+   "unpacked_bytes": 3825040,
+   "sha256": "1282fbd953c3f191ba5ccfe212810c63b52c7ebe1bbc6bfcad16fc166fed4d32",
+   "source": "runs/full/replay_val",
+   "redacted_files": 0
+  },
+  {
+   "path": "models/forecasts.tar.xz",
+   "files": 8,
+   "bytes": 13770536,
+   "unpacked_bytes": 38173575,
+   "sha256": "260ac2d4293de86a6246d0ad2f228941340fe93856aa8d003406a20217ed9360",
+   "source": "runs/full/*.pkl",
+   "pickles": {
+    "cap_climatology": "412c24c0354ecb7e1a1bf99d18fa3bfe8a005819c5778e4bbfe2ce796f656472",
+    "cap_gnn": "0a73ab85a2af5b935089ddb2603f3283e42d65d9be8f43d8ddd63e9d0216c8ad",
+    "cap_gnn_no_edges": "e65362a762a711cfa6baf2893d84b17e78fe7713acfddadfbfa753c2ba6fb37b",
+    "cap_lgbm_graph": "4ec95a1502e7936be60202c00f59e1b33091ae569846830be3da9bc5caeba4c8",
+    "cap_lgbm_local": "841c2a117c3896058225fc3888837466a23f2fb3b5ab0c071b3ea439fbfcd46d",
+    "dur_history": "505eddfd10fb6e762641fa4bb2030f01cd44c86affa2c33ebc9bbddbfe4507b3",
+    "dur_quantile": "4084585fd3321bba0dc910bcdc3fc22ab3f3b4a8d8bb22ac973fbd0533f0602a",
+    "dur_survival": "567c538e06017f21e25c392b5ace3c9f7d02a221694a5e786cc7b53d6c007334"
+   }
+  },
+  {
+   "path": "models/forecasts_by_seed.tar.xz",
+   "files": 10,
+   "bytes": 33868612,
+   "unpacked_bytes": 55075505,
+   "sha256": "cedcbdeb3c602770358cd7b76553aad814bfe73bf32adf3b2803822ce51b4685",
+   "source": "runs/full/*.pkl",
+   "pickles": {
+    "cap_gnn_no_edges_seed0": "8e7e2c99475362a834ef720d5fc3d9d80692432b26f25819a0b4a898b6ec404f",
+    "cap_gnn_no_edges_seed1": "13f7b5653a51de5a1045a1963adc33b273876f4f2730722bd0abc3ad476bf254",
+    "cap_gnn_no_edges_seed2": "91f79e7b7df2b151a7d15c78418b20a2cc5efbbe7dcfaf915c2341eda4a12f32",
+    "cap_gnn_no_edges_seed3": "f7ab01341cf7108614a980af6d7e5ea40a60185535b3ca5ad57ab8784e5e2e02",
+    "cap_gnn_no_edges_seed4": "24fda2067cd127e45d61e62d247af4be6ce3f32bcdef6f116a623feee658eed5",
+    "cap_gnn_seed0": "dbcc61692f019b83bc88207ce4ff532b2fee50c05a13481be242d52e69d497a0",
+    "cap_gnn_seed1": "d37bc6cd8d9635352e06ad4964a699987b3933dc12c6c6e442df887e5543264a",
+    "cap_gnn_seed2": "a991d19d6b005e47dd0f70acd9ac8db68b785d84b4bf2b3e8fbb59298d2dbceb",
+    "cap_gnn_seed3": "e020a798f38c34649650302c486b8d9ffdc38777a96fd714f0c24c305cf2b07b",
+    "cap_gnn_seed4": "16634ed034dc44f250023887daef70100dd3ac8cb8291171ce75ee89fde1fe9b"
+   }
+  }
+ ],
+ "redacted_files": 12,
+ "not_packed": [
+  "flights.parquet",
+  "loads.parquet",
+  "panel.pkl",
+  "weather.pkl"
+ ]
+}
