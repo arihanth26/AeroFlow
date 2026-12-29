@@ -4,7 +4,7 @@ geometry: margin=1in
 fontsize: 11pt
 colorlinks: true
 abstract: |
-  When a large airport loses runway capacity, queues form there and delay travels onward with the aircraft. AeroFlow studies how to respond. It turns 13.9 million United States flight records from 2023 and 2024 into airport congestion forecasts, a discrete-event simulation of 50 capacity-limited airports, and an integer program that holds, moves or cancels flights. In a simulated four-hour capacity cut at Atlanta, the optimized plan reduced extra arrival delay from 1,473 to 664 hours and the longest runway queue from 179 to 54 aircraft, at the price of 157 cancellations. It is not always the right tool: in a 90-minute closure at Denver it cost more than doing nothing, because it planned for a longer closure and cancelled 348 flights that could not be restored. Across 24 held-out disruptions the optimized plan cut extra delay by 63% and total cost by 7.1%. A simple rule, landing aircraft before letting others take off at every airport, cut total cost by 12.5%, because we charge circling at twice the price of waiting on the ground. Those disruptions were assumed. On 100 real capacity losses, an optimizer that keeps the landing rule and plans with learned capacity forecasts cost 16% less than the rule alone, while cancelling 156 flights per event. In forecasting, a graph network had the lowest or nearly the lowest delay error at every horizon, and removing its edges made it measurably worse.
+  When a large airport loses runway capacity, queues form there and delay travels onward with the aircraft. AeroFlow studies how to respond. It turns 13.9 million United States flight records from 2023 and 2024 into airport congestion forecasts, a discrete-event simulation of 50 capacity-limited airports, and an integer program that holds, moves or cancels flights. In a simulated four-hour capacity cut at Atlanta, the optimized plan reduced extra arrival delay from 1,473 to 664 hours and the longest runway queue from 179 to 54 aircraft, at the price of 157 cancellations. It is not always the right tool: in a 90-minute closure at Denver it cost more than doing nothing, because it planned for a longer closure and cancelled 348 flights that could not be restored. Across 24 held-out disruptions the optimized plan cut extra delay by 63% and total cost by 7.1%. A simple rule, landing aircraft before letting others take off at every airport, cut total cost by 12.5%, because we charge circling at twice the price of waiting on the ground. Those disruptions were assumed. We then replayed 222 real capacity losses at 41 airports between July 2024 and December 2024. An optimizer that keeps the landing rule and plans with learned capacity forecasts cost 13.8% less than the rule alone (95% interval 9.5% to 16.6%) and won 83% of events, while cancelling 90 flights per event. With no cancellations allowed, it still cost 3.0% less (2.3% to 3.7%), an estimated \$0.68 million of passenger time per event in 2023 dollars (\$0.44 million to \$0.88 million). In forecasting, a graph network had the lowest or nearly the lowest delay error at every horizon, and removing its edges made it measurably worse.
 ---
 
 All results below come from finished runs.
@@ -23,7 +23,7 @@ We ask whether graph-informed congestion forecasts combined with uncertainty-awa
 - **H6.** Better prediction does not bring proportional operational gains.
 - **H7.** Queue-aware optimization reduces extreme waits.
 
-The experiments come in two rounds. The first uses assumed disruptions and a planner that expects a typical disruption length. The second replays real capacity losses and gives the planner learned forecasts. H5 is not tested in this version.
+The experiments come in two rounds. The first uses assumed disruptions and a planner that expects a typical disruption length. The second replays real capacity losses and gives the planner learned forecasts. Its main benchmark has 222 events. An earlier benchmark of 100 events is kept for reference. H5 is tested only in a preliminary way.
 
 # Related work
 
@@ -217,7 +217,72 @@ There were 24 disruptions with 4 shared random draws each. Three findings stand 
 
 Extreme waits fell. The 95th percentile runway wait dropped by 4.7 minutes from 20.0 (interval 2.9 to 6.9), which is consistent with H7, although this compares against the original schedule and not against a plan that ignores queues.
 
-## Replaying real capacity losses
+## Main benchmark: 222 real capacity losses
+
+**Experimental timeline.** Training, validation and evaluation use separate periods of the historical data:
+
+| Item | Period or value |
+|:--|:--|
+| Historical flight data | January 2023 to December 2024 |
+| Model training | January 2023 to February 2024 |
+| Validation | March 2024 to June 2024, 72 events on 49 days |
+| Held-out evaluation | July 2024 to December 2024, 222 events on 65 days |
+| Airports evaluated | 41: 15 from the earlier benchmark, 26 new |
+| Simulated per event | 19 hours of national flights (about 16,103) |
+| Planning horizon | 10 hours |
+| Dollar price year | 2023 |
+
+**Setup.** When a queue is present, recorded movements show what an airport can actually handle. An event is a day on which a modeled airport stayed at or below 60% of its nominal rate for at least two hours while demand was high. The simulator uses the measured capacity, and the planner sees only a forecast of it. Settings were chosen on validation events, and the list of plans was fixed before any test event was scored. Every plan and the arrivals-first rule face the same 2 random draws per event. Cost is weighted by estimated passengers.
+
+The 222 events include all 100 events of the earlier benchmark described below. The other 122 are at 26 airports that no earlier recovery experiment used. The forecasting models were trained on data from all 50 modeled airports, so the new airports are new to the recovery tests and not to the forecasts.
+
+\needspace{16\baselineskip}
+
+**Three strategies.** The unrestricted plan may cancel any flight at the assumed price. The second may cancel at most 1% of the flights that use the affected airport. The third may cancel none. Changes are against arrivals first, with 95% intervals in brackets. Benefits are averages per event:
+
+| Strategy | Cost change, % | Flights cancelled | Events won, % | Passenger time benefit, million 2023 USD |
+|:--|--:|--:|--:|--:|
+| Unrestricted | -13.8 [-16.6 to -9.5] | 90 | 83 | 3.52 [1.95 to 4.95] |
+| At most 1% cancelled | -4.2 [-4.6 to -3.5] | 3 | 89 | 1.03 [0.70 to 1.36] |
+| Zero cancellations | -3.0 [-3.7 to -2.3] | 0 | 73 | 0.68 [0.44 to 0.88] |
+
+**The trade-off.** The lowest cost comes from cancelling about 90 flights and 8,369 passengers per event, which frees the runway for everyone else. Protecting scheduled flights gives up most of that gain. With no cancellations, the plan can only hold and move flights, and it still lowers cost by 3.0%. Both intervals exclude zero, so the gain is statistically distinguishable from none. It won 73% of events.
+
+**Averages and typical events.** Let $J^{\mathrm{rule}}_i$ and $J^{\mathrm{plan}}_i$ be the costs of event $i$. The aggregate change and the mean of the event-level changes are
+
+$$\delta_{\mathrm{agg}}=\frac{\sum_i \left(J^{\mathrm{plan}}_i-J^{\mathrm{rule}}_i\right)}{\sum_i J^{\mathrm{rule}}_i},\qquad \delta_{\mathrm{mean}}=\frac{1}{n}\sum_i \frac{J^{\mathrm{plan}}_i-J^{\mathrm{rule}}_i}{J^{\mathrm{rule}}_i}.$$
+
+The first gives severe events more weight. The second counts every event equally.
+
+| Strategy | Aggregate cost, % | Mean of events, % | Median event, % | Earlier airports, % | New airports, % |
+|:--|--:|--:|--:|--:|--:|
+| Unrestricted | -13.8 [-16.6 to -9.5] | -8.7 [-10.5 to -6.6] | -5.2 [-7.2 to -2.6] | -18.6 [-23.1 to -12.1] | -9.1 [-11.0 to -6.3] |
+| At most 1% cancelled | -4.2 [-4.6 to -3.5] | -3.5 [-4.0 to -2.9] | -2.5 [-3.2 to -1.5] | -4.6 [-5.4 to -3.6] | -3.8 [-4.5 to -2.6] |
+| Zero cancellations | -3.0 [-3.7 to -2.3] | -2.6 [-3.1 to -2.1] | -1.6 [-2.3 to -1.1] | -2.9 [-4.3 to -1.8] | -3.1 [-3.9 to -2.0] |
+
+For the unrestricted plan, the costliest tenth of events produced 58% of the saving. Without them the aggregate gain falls to 7.4%. On a typical event the gain is 5.2%.
+
+**New airports.** The unrestricted plan cut cost by 9.1% at the new airports against 18.6% at the earlier ones, and won 84% of the new events. The gain carries over, but it is about half as large. The zero-cancellation gain was similar in both groups.
+
+**Uncertainty.** 196 of the 222 events share a day with another event. Intervals therefore resample whole days, with all events of a day kept together and each plan paired with the rule on the same draws.
+
+**What added little.**
+
+- *Disruption length (H6).* A survival model cut the average error in predicted disruption length by 25%, from 85 to 64 minutes. Plans built on it cost only 1.0% less than plans built on historical averages, and 1.0% more than plans built on the capacity forecasts. Likewise, the graph network's capacity error was 18% lower than a typical-recovery forecast, and its plans cost 2% less.
+- *Scenarios (H4).* Planning for several futures changed cost by -573 minutes [-739, -387], or 0.3%. This is measurable but too small to matter. Weighting the worst cases changed it by a further 64 minutes [-97, 255], which is no clear difference. H4 remains unsupported in practice.
+- *Five airports at once.* Letting the planner act at five airports raised cost by 3,967 minutes [2,301, 5,719], or 2.1%.
+
+Perfect information about capacity would lower cost by a further 3.8%.
+
+**Limits of the limited plans.** Under the zero-cancellation limit, the solver found no plan within its time limit in 2.6% of its solves, and the plan then follows the rule. In 11% of solves the draft plan exceeded the limit, but the limit is enforced when flights are committed, and no flight was cancelled in any event.
+
+## Splitting the problem: a preliminary test
+
+H5 asks whether solving each airport community separately saves time at acceptable quality. We tried it on only 4 events, with a target of 300 seconds per problem, so the result is inconclusive. Splitting was slower for every small network. On the two largest it was faster, 52 against 973 seconds at 20 airports and 906 against 1,207 at 50, where solving the whole problem found a plan in only 25% of cases. Plan cost ranged from 26% lower to 16% higher than the whole problem. Four events cannot establish that the method scales.
+
+## Earlier benchmark: 100 real capacity losses
+
+These results are kept unchanged. They compare more forecasting methods, with 3 random draws per event and settings chosen in an earlier search, so they differ slightly from the main benchmark on the same events.
 
 **Setup.** When a queue is present, recorded movements show what an airport can actually handle. We call the ratio of those movements to nominal capacity the realized capacity ratio, and treat an airport without a long queue as unconstrained. An event is a day on which one of the 15 busiest airports stayed at or below 60% for at least two hours while demand was high. This gives 100 events on 47 separate days in the test period, with 3 shared random draws each. The queue price and the forecaster were chosen on 72 validation events. The simulator uses the measured capacity. The planner sees only a forecast of it for the next eight hours, renewed every two hours, and flights are weighted by estimated passengers.
 
@@ -257,7 +322,7 @@ Except where noted, every optimized plan keeps the arrivals-first rule and adds 
 
 The graph network's error is 18% lower than the typical recovery forecast, but its plans cost only 4% less. Persistence has the largest error of all and still gives better plans than assuming that capacity returns at once, because it errs on the side of caution. The learned models are nearly interchangeable. Removing the graph's edges changed cost by -646 minutes [-1,086, -254] in the graph's favor, which is measurable but very small.
 
-**Scenarios again made no clear difference.** Planning against eight forecast scenarios changed cost by -88 minutes [-326, 109]. H4 remains unsupported.
+**Scenarios again made no clear difference.** Planning against eight forecast scenarios changed cost by -88 minutes [-326, 109]. This agrees with the main benchmark.
 
 **Counting passengers matters.** Against treating all flights equally, passenger weights changed cost by -4,734 minutes [-5,937, -3,529] and spared about 2,529 passengers per event a cancellation.
 
@@ -275,36 +340,34 @@ $$\Delta H_p = H_b-H_o,\qquad \Delta N_c = N_o-N_b,$$
 
 $$B_{\mathrm{gross}} = V_t\,\Delta H_p,\qquad C_{\mathrm{cancel}} = V_t\,T_c\,\Delta N_c,\qquad B_{\mathrm{net}} = V_t\left(\Delta H_p-T_c\,\Delta N_c\right).$$
 
-Positive values are benefits and negative values are losses.
+Positive values are benefits and negative values are losses. We set $T_c$ to 4 hours, the same 240 minutes the optimizer uses.
 
-**What the inputs mean.** Passenger delay hours are estimated passengers times hours of late arrival, summed over flights that operated and averaged over draws and events. A cancelled flight adds nothing to them, so its passengers are charged only once, through $T_c$. The two plans therefore serve different sets of flights: part of $\Delta H_p$ arises because cancelled flights leave the total, and $T_c$ must stand for the whole delay of their passengers. Late arrival already includes circling. The combined cost is not converted to dollars, because it mixes lateness, circling and an assumed cancellation price. Counts are passenger movements, not unique people: someone booked on two cancelled legs of a trip counts twice, and later legs cancelled with an aircraft's rotation are included.
+**What the inputs mean.** Passenger delay hours are estimated passengers times hours of late arrival, summed over flights that operated and averaged over draws and events. A cancelled flight adds nothing to them, so its passengers are charged only once, through $T_c$. Plans that cancel therefore serve different sets of flights. Late arrival already includes circling. The combined cost is not converted to dollars, because it mixes lateness, circling and an assumed cancellation price. Counts are passenger movements, not unique people.
 
-**Central estimate.** Against arrivals first, the plan with the graph network forecast lowered passenger delay from 449,098 to 314,892 hours per event and raised cancelled movements from 0 to 14,629. We set $T_c$ to 4 hours, the same 240 minutes the optimizer uses.
+**Zero cancellations.** Here $\Delta N_c=0$, so $T_c$ plays no part. The plan avoided 11,358 passenger hours of delay per event, an estimated benefit of \$0.68 million (95% interval \$0.44 million to \$0.88 million). The median event gained \$0.27 million. This is the firmest estimate, because it rests only on simulated delay and the FAA value of time.
 
-- Gross passenger time benefit: 134,206 hours at \$60.22, or \$8.08 million per event.
-- Estimated cancellation burden: 14,629 movements, 4 hours each, or \$3.52 million per event.
-- Net passenger time benefit: \$4.56 million per event.
+**At most 1% cancelled.** The net benefit was \$1.03 million per event (\$0.70 million to \$1.36 million). It would reach zero only if each cancelled passenger lost 59.9 hours.
 
-**Sensitivity.** Net passenger time benefit per event, in millions of 2023 dollars, by assumed burden and FAA value of time:
+**Unrestricted.** The gross benefit was 91,956 hours, or \$5.54 million. The estimated cancellation burden was 8,369 movements, or \$2.02 million. The net benefit was \$3.52 million per event (\$1.95 million to \$4.95 million), with a median of \$0.89 million. It depends strongly on $T_c$. In millions of 2023 dollars per event:
 
 | Assumed hours per cancelled passenger | Lower value, \$49.73 | Central value, \$60.22 | Upper value, \$74.53 |
 |:--|--:|--:|--:|
-| 2 | 5.22 | 6.32 | 7.82 |
-| 4 | 3.76 | 4.56 | 5.64 |
-| 6 | 2.31 | 2.80 | 3.46 |
-| 8 | 0.85 | 1.03 | 1.28 |
-| 10 | -0.60 | -0.73 | -0.90 |
-| 12 | -2.06 | -2.49 | -3.08 |
+| 2 | 3.74 | 4.53 | 5.61 |
+| 4 | 2.91 | 3.52 | 4.36 |
+| 6 | 2.08 | 2.51 | 3.11 |
+| 8 | 1.24 | 1.51 | 1.86 |
+| 10 | 0.41 | 0.50 | 0.62 |
+| 12 | -0.42 | -0.51 | -0.63 |
 
-**Break-even.** The net benefit is zero at
+It is zero at
 
-$$T_{\text{break-even}}=\frac{\Delta H_p}{\Delta N_c}=9.2\ \text{hours}.$$
+$$T_{\text{break-even}}=\frac{\Delta H_p}{\Delta N_c}=11.0\ \text{hours}.$$
 
-If each additional cancelled passenger loses more time than this on average, the estimate becomes a loss.
+**The assumption matters.** Four hours is not an FAA figure and not an observed delay. Sherry and others [13] estimated 13.7 hours for passengers on cancelled flights in 2007 and 15.0 in 2008, with rebooking capped at 15 hours. At those values the unrestricted result would be -\$1.37 million and -\$2.02 million per event. Barnhart and others [14] report 7.5 hours per disrupted passenger in 2007, which would give \$1.76 million. These are older national averages, not measurements of the events replayed here. The benefit of cancelling therefore depends on quick rebooking. The zero-cancellation benefit does not.
 
-**The assumption matters more than the price of time.** Four hours is not an FAA figure and not an observed delay. Published models suggest longer delays. Sherry and others [13] estimated 13.7 hours for passengers on cancelled flights in 2007 and 15.0 in 2008, with rebooking capped at 15 hours. At those values the net result would be -\$3.99 million and -\$5.13 million per event. Barnhart and others [14] report 7.5 hours per disrupted passenger in 2007, which would give \$1.47 million. These are older national averages, not measurements of the events replayed here. They show that the optimized plan's benefit to passengers depends on quick rebooking, and that a planner with a higher cancellation price could choose differently.
+**No total across events.** We report averages per event only. 196 of the 222 events share a day with another, up to 30 on one day, and each replays 19 hours of flights across the country. A sum would count the same flights and passengers many times. The events were also selected because capacity fell sharply, so the averages cannot be scaled to a year or to the country.
 
-**Other comparisons.** Averages per event, with amounts in millions of 2023 dollars and 4 hours per cancelled passenger. The rows overlap and must not be added. A negative cancellation amount means fewer cancellations than the baseline.
+**Earlier benchmark.** On the 100 earlier events, the unrestricted plan with the graph network forecast had an estimated net benefit of \$4.56 million per event, from 134,206 hours avoided and 14,629 more cancelled movements, and it would reach zero at 9.2 hours. Other comparisons from that benchmark follow, in millions of 2023 dollars. The rows overlap and must not be added.
 
 | Plan against baseline | Delay avoided, h | Extra cancelled | Gross | Cancellation | Net | Break-even, h |
 |:--|--:|--:|--:|--:|--:|--:|
@@ -315,7 +378,7 @@ If each additional cancelled passenger loses more time than this on average, the
 | Graph network, scenarios vs graph network | -1,049 | -321 | -0.06 | -0.08 | 0.01 | none |
 | LightGBM, with network vs arrivals first | 135,485 | 15,017 | 8.16 | 3.62 | 4.54 | 9.0 |
 
-**Scope.** This is a modeled, counterfactual value of passenger time. It leaves out airline operating costs, fuel, crews, maintenance, compensation, rebooking, hotels, missed connections and cargo. The events were selected because capacity fell sharply, so the figures cannot be scaled to a year or to other airports.
+**Scope.** This is a modeled, counterfactual value of passenger time, not money saved by airlines. It leaves out airline operating costs, fuel, crews, maintenance, compensation, rebooking, hotels, missed connections and cargo.
 
 # Observed disruption days
 
@@ -332,6 +395,9 @@ These are recorded outcomes, not simulations. Days run from 09:00 UTC. The FAA t
 - A simple arrivals-first rule had lower total cost than every usable optimized plan, under the assumed price of circling, when the disruptions were assumed and the plan did not use the rule.
 - Scenario-based and risk-averse planning did not beat planning for the mean duration, and scenarios built from the learned forecast did not help either.
 - The graph's edges improved decisions by well under one percent.
+- A 25% better prediction of disruption length did not bring correspondingly better plans.
+- Planning for five airports at once was 2.1% worse than planning for one.
+- Most of the unrestricted gain depends on cancellations. Without them it falls from 13.8% to 3.0%.
 - The optimizer loses to doing nothing when a disruption ends much sooner than planned.
 - An early planner rounded departures up to the next slot. It added so much delay that it lost to first come, first served even with perfect information. Fixing the rounding changed the ranking.
 - Recovery time was first defined by an absolute queue length. It reported about ten hours of recovery on a day with no disruption, so it is now measured against the undisrupted run.
@@ -348,7 +414,7 @@ These are recorded outcomes, not simulations. Days run from 09:00 UTC. The FAA t
 
 # Conclusion
 
-On public data, a modest integer program can shrink queues and delay after a capacity cut, mostly by keeping aircraft at the gate and cancelling a small share of flights. Landing arrivals first everywhere is simpler and scored better once circling is priced at twice the ground rate. Building the optimizer on top of that rule, with learned capacity forecasts, was better than either on real capacity losses, though not in every event and at the cost of cancellations. Network information improves congestion forecasts by a small but consistent amount. The optimizer's gain depends on a good estimate of when capacity returns. Learned forecasts provide part of it, and accuracy beyond a certain point adds little. The next step is to limit cancellations directly and to test on airports that played no part in tuning.
+On public data, a modest integer program can shrink queues and delay after a capacity cut, mostly by keeping aircraft at the gate and cancelling a small share of flights. Landing arrivals first everywhere is simpler and scored better once circling is priced at twice the ground rate. Building the optimizer on top of that rule, with learned capacity forecasts, was better than either on real capacity losses, though not in every event and at the cost of cancellations. Network information improves congestion forecasts by a small but consistent amount. The optimizer's gain depends on a good estimate of when capacity returns. Learned forecasts provide part of it, and accuracy beyond a certain point adds little. On 222 events the combination cut cost by 13.8%, and by 9.1% at airports that played no part in tuning. Most of that gain comes from cancelling flights. Without any cancellations, better timing alone cut cost by 3.0%, a small gain that is clearly above zero.
 
 # Reproducibility {.unnumbered}
 

@@ -12,17 +12,15 @@ One disrupted airport can delay flights across the whole country. AeroFlow uses 
 
 ## Main result
 
-We replayed 100 real capacity losses from July to December 2024 and compared the forecast-informed optimizer with a simple rule: let aircraft land before others take off.
+We replayed **222 real capacity losses at 41 US airports between July 2024 and December 2024** and compared each plan with a simple rule: let aircraft land before others take off. The models learned from flights up to February 2024, and settings were chosen on March 2024 to June 2024.
 
-| Measure, average per event | Result |
-|:--|:--|
-| Combined disruption cost | **16% lower** (95% interval 8% to 24%) |
-| Passenger delay on flights that operated | **30% lower** |
-| Estimated passenger time benefit | **\$4.56 million**, in 2023 dollars, if each cancelled passenger loses 4 hours |
-| Flights cancelled to get there | **156**, an estimated 14,629 passengers. The rule cancels none. |
-| Events where the optimizer scored better | **73 of every 100** |
+| Strategy, average per disruption | Disruption cost | Flights cancelled | Events won | Estimated passenger time benefit, 2023 dollars |
+|:--|:--|--:|--:|:--|
+| Unrestricted optimization | **13.8% lower** (9.5% to 16.6%) | 90 | **83%** | \$3.52 million (\$1.95 million to \$4.95 million) |
+| At most 1% cancelled | 4.2% lower (3.5% to 4.6%) | 3 | 89% | \$1.03 million (\$0.70 million to \$1.36 million) |
+| Zero cancellations | 3.0% lower (2.3% to 3.7%) | 0 | 73% | **\$0.68 million** (\$0.44 million to \$0.88 million) |
 
-The dollar figure depends on how long a cancelled passenger is delayed. It reaches zero at 9.2 hours. See [Estimated economic impact](#estimated-economic-impact).
+Brackets hold 95% intervals that resample whole days. The first strategy has the lowest cost, and most of its gain comes from cancelling flights early. The last cancels nobody, and its gain is small but clearly above zero. The dollar figures value passengers' time. They are not money saved by airlines.
 
 ## What it found
 
@@ -30,22 +28,63 @@ The dollar figure depends on how long a cancelled passenger is delayed. It reach
 
 - **Lateness is inherited.** An aircraft that lands 60 to 120 minutes late leaves 76 minutes late on its next flight, on average.
 - **Network information helps, slightly but consistently.** A graph neural network beats the same model without its connections at every horizon, by 0.11 to 0.23 minutes of average error.
-- **Better forecasts help decisions, up to a point.** The graph network's error was 18% lower than a typical-recovery forecast, but its plans cost only 4% less.
+- **Better forecasts help decisions, up to a point.** The graph network's error was 18% lower than a typical-recovery forecast, but its plans cost only 2% less.
 
 **Optimization**
 
-- **The optimizer and the landing rule work best together.** On real capacity losses the combination had a lower combined cost than the rule alone or the optimizer without it.
-- **On its own, the optimizer lost to the rule.** In 24 simulated disruptions it removed 63% of the extra delay by cancelling 120 flights on average, and cut combined cost by 7.1%. The rule cut it by 12.5%. That ranking depends on the assumed price of circling.
+- **It works at new airports, with a smaller gain.** Unrestricted optimization cut cost by 9.1% in 122 events at 26 airports not used before, against 18.6% at the 15 earlier ones.
+- **Severe days drive the average.** The 13.8% compares total costs. The average event improved by 8.7% and the median by 5.2%.
+- **The landing rule still matters.** On its own, in 24 simulated disruptions, the optimizer cut cost by 7.1% against doing nothing, and the rule by 12.5%. They work best together.
 
 **What did not work**
 
-- **Planning for uncertainty made no clear difference.** Scenario and risk-averse versions did no better than planning for the average disruption.
+- **Predicting how long a disruption lasts.** A 25% smaller error made plans only 1.0% cheaper than historical averages did.
+- **Planning for many futures** lowered cost by 0.3%, and **planning for five airports at once** raised it by 2.1%.
 - **It can backfire.** When a simulated closure at Denver lasted only 90 minutes, the optimizer planned for a longer one, cancelled 348 flights and cost more than doing nothing.
-- **Not tested yet.** Whether splitting the network into smaller problems speeds up the solver.
+- **Splitting the network is inconclusive.** It was tried on only 4 events. It was faster on the largest networks, slower on small ones, and plan quality varied.
 
-## Real capacity losses, replayed
+## Experimental timeline
 
-Averages per event over 100 events at 15 airports, on 47 days, with 3 random draws each. Lower is better. The row in bold is the forecaster chosen before the test.
+| Item | Period or value |
+|:--|:--|
+| Historical flight data | January 2023 to December 2024 |
+| Model training | January 2023 to February 2024 |
+| Validation | March 2024 to June 2024, 72 events on 49 days |
+| Held-out evaluation | July 2024 to December 2024, 222 events on 65 days |
+| Airports evaluated | 41: 15 from the earlier benchmark, 26 new |
+| Simulated per event | 19 hours of national flights (about 16,103) |
+| Planning horizon | 10 hours |
+| Dollar price year | 2023 |
+
+The 222 events include the 100 of an earlier benchmark. We give no total across events, because 196 of them share a day with another and replay the same national flights.
+
+## Estimated economic impact
+
+This is a modeled value of passenger time, calculated after the experiments. It did not influence any plan.
+
+- **Value of time:** \$60.22 per passenger-hour in 2023 dollars, from the [FAA benefit-cost guidance](https://www.faa.gov/regulations_policies/policy_guidance/benefit_cost/FAA-Airport-Benefit-Cost-Guidance.pdf) (2026, Appendix F, Table F-2).
+- **Zero cancellations:** 11,358 passenger hours avoided per disruption, or \$0.68 million. No assumption about cancelled passengers is needed.
+- **Plans that cancel:** each cancelled passenger is assumed to lose 4 hours. This is our assumption, not an FAA value. The unrestricted benefit reaches zero at 11.0 hours, and [one published model](https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf) found 13.7 hours in 2007 and 15.0 in 2008, which would make it a loss of time overall.
+
+Net benefit of the unrestricted plan, in millions of 2023 dollars per disruption:
+
+| Assumed hours per cancelled passenger | Lower value, \$49.73 | Central value, \$60.22 | Upper value, \$74.53 |
+|:--|--:|--:|--:|
+| 2 | 3.74 | 4.53 | 5.61 |
+| 4 | 2.91 | 3.52 | 4.36 |
+| 6 | 2.08 | 2.51 | 3.11 |
+| 8 | 1.24 | 1.51 | 1.86 |
+| 10 | 0.41 | 0.50 | 0.62 |
+| 12 | -0.42 | -0.51 | -0.63 |
+
+The figures leave out airline costs, compensation, hotels, missed connections and cargo, and they cannot be scaled to a year.
+
+## Earlier benchmark
+
+<details>
+<summary>100 events at 15 airports, more forecasting methods</summary>
+
+Averages per event, on 47 days, with 3 random draws each. Lower is better. The row in bold is the forecaster chosen before the test. Its estimated passenger time benefit against arrivals first was \$4.56 million per event, assuming 4 hours per cancelled passenger.
 
 | Plan | Combined cost, thousand delay min | Change | Flights cancelled | Passenger delay, thousand h | Passengers cancelled | Passenger time cost, million USD | Change, million USD |
 |:--|--:|--:|--:|--:|--:|--:|--:|
@@ -63,33 +102,9 @@ Averages per event over 100 events at 15 airports, on 47 days, with 3 random dra
 | Typical recovery, no landing rule | 246.6 | -15.8% | 111 | 336 | 10,790 | 22.86 | -3.54 |
 | Original schedule | 292.8 | baseline | 0 | 438 | 0 | 26.39 | baseline |
 
-- **Combined cost** adds lateness, extra weight for circling, and 240 minutes per cancellation, weighted by estimated passengers. It is a score, not money.
-- **Passenger time cost** values passenger delay hours, plus 4 assumed hours per cancelled passenger, at \$60.22 an hour in 2023 dollars. It includes ordinary delay, so read the change.
-- The two can disagree. Arrivals first cuts circling, which lowers the combined cost, but adds \$0.65 million of passenger time.
-- All optimized plans keep the arrivals-first rule except the one marked "no landing rule". "Perfect information" knows the future and is only a benchmark.
+Combined cost adds lateness, extra weight for circling, and 240 minutes per cancellation, weighted by estimated passengers. It is a score, not money. Passenger time cost includes ordinary delay, so read the change. "Perfect information" knows the future and is only a benchmark.
 
-## Estimated economic impact
-
-This is a modeled value of passenger time, calculated after the experiments. It is not money saved by airlines, and it did not influence any plan.
-
-| Step, per event | Calculation | Amount |
-|:--|:--|--:|
-| Gross passenger time benefit | 134,206 delay hours avoided at \$60.22 | \$8.08 million |
-| Estimated cancellation burden | 14,629 more cancelled passengers, 4 hours each | \$3.52 million |
-| **Net passenger time benefit** | gross minus burden | **\$4.56 million** |
-
-Net benefit in millions of 2023 dollars, for other assumptions:
-
-| Assumed hours per cancelled passenger | Lower value, \$49.73 | Central value, \$60.22 | Upper value, \$74.53 |
-|:--|--:|--:|--:|
-| 2 | 5.22 | 6.32 | 7.82 |
-| 4 | 3.76 | 4.56 | 5.64 |
-| 6 | 2.31 | 2.80 | 3.46 |
-| 8 | 0.85 | 1.03 | 1.28 |
-| 10 | -0.60 | -0.73 | -0.90 |
-| 12 | -2.06 | -2.49 | -3.08 |
-
-The value of time comes from the [FAA benefit-cost guidance](https://www.faa.gov/regulations_policies/policy_guidance/benefit_cost/FAA-Airport-Benefit-Cost-Guidance.pdf) (2026, Appendix F, Table F-2). The 4 hours are our assumption. One published model found longer delays for passengers on cancelled flights: [13.7 hours in 2007 and 15.0 in 2008](https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf). At those values the result would be a loss, -\$3.99 million and -\$5.13 million. So the benefit depends on quick rebooking. The figure leaves out airline costs, compensation, hotels, missed connections and cargo, and it cannot be scaled to a year.
+</details>
 
 ## Simulated disruptions
 

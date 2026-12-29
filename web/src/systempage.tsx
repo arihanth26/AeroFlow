@@ -1,3 +1,4 @@
+import { useBench } from './benchmark';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, BookOpen, BrainCircuit, Calculator, ChevronLeft, ChevronRight, ClipboardCheck, CloudLightning, CloudSun, Cpu, Database, FileJson, Filter, FlaskConical, Gauge, GitBranch, Globe, History, Link2, ListOrdered, MapPin, MessageCircleQuestion, MonitorSmartphone, Plane, Radar, Route, Scale, ShieldCheck, Table2, Timer, Trees, Users, Waypoints, X } from 'lucide-react';
 import { fmt, hm, useData, type Eda, type Results, type Scenario } from './data';
@@ -90,7 +91,7 @@ function Runs() {
 }
 
 export function SystemDesign() {
-  const { data: e } = useData<Eda>('eda'), { data: r } = useData<Results>('results'), { data: a } = useData<Scenario>('scenarios/atl'), q = useQuery();
+  const { data: e } = useData<Eda>('eda'), { data: r } = useData<Results>('results'), { data: a } = useData<Scenario>('scenarios/atl'), b = useBench(), q = useQuery();
   const [sel, setSel] = useState<string>(), [path, setPath] = useState('all'), [trace, setTrace] = useState(false), [tab, setTab] = useState('ml'), pl = usePlayer(0, 7 * STEP, 1), S = useMemo(() => (a ? steps(a) : []), [a]), box = useRef<HTMLDivElement>(null), info = useRef<HTMLDivElement>(null);
   const k = Math.min(6, Math.floor(pl.t / STEP)), go7 = (i: number) => { pl.act({ do: 'pause' }); pl.act({ do: 'seek', t: Math.min(6, Math.max(0, i)) * STEP + .01 }); };
   const start = () => { setTrace(true); setSel(undefined); setPath('all'); pl.act({ do: 'load', t: 0, end: 7 * STEP }); pl.act({ do: 'start' }); setTimeout(() => box.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 30); };
@@ -100,7 +101,7 @@ export function SystemDesign() {
   useEffect(() => { if (sel) info.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [sel]);
   const st: State = { sel: trace ? undefined : sel, up: sel ? reach(sel, 'up') : new Set(), down: sel ? reach(sel, 'down') : new Set(), on: PATHS[path].on, focus: trace && S[k] ? new Set(S[k].on) : undefined }, E = ENGINE.find(x => x.k === tab)!;
   return <section className="sys"><div className="syshead"><div><h1>System Design</h1><p className="lead"><b>From raw aviation data to optimized recovery decisions.</b> AeroFlow combines flight records, weather, graph machine learning and optimization to predict congestion, simulate disruption and compare ways to recover.</p></div>
-      {e && r && <dl className="scale">{[[`${fmt(e.quality.rows_clean / 1e6, 1)} million`, 'flight records'], [fmt(r.config.data.n_airports), 'airports modeled'], [fmt(r.config.horizons_bins.length), 'forecast horizons'], [fmt(r.replay.episodes), 'historical replays']].map(([x, y]) => <div key={y}><dt>{y}</dt><dd>{x}</dd></div>)}</dl>}</div>
+      {e && r && b && <dl className="scale">{[[`${fmt(e.quality.rows_clean / 1e6, 1)} million`, 'flight records'], [fmt(r.config.data.n_airports), 'airports modeled'], [fmt(r.config.horizons_bins.length), 'forecast horizons'], [fmt(b.events), 'historical replays']].map(([x, y]) => <div key={y}><dt>{y}</dt><dd>{x}</dd></div>)}</dl>}</div>
     <div ref={box} className="sbar"><button className="pri" disabled={!a} onClick={start}>Trace a Disruption</button><div className="seg" role="group" aria-label="Show the path used by">{Object.entries(PATHS).map(([i, x]) => <button key={i} aria-pressed={!trace && path === i} onClick={() => { setTrace(false); pl.act({ do: 'pause' }); setPath(i); setSel(undefined); }}>{x.name}</button>)}</div><p className="note">{trace ? 'An illustrated walkthrough. It joins parts of two separate experiments, and its numbers come from the simulated Atlanta scenario.' : sel ? 'Cyan shows what feeds it. Green shows what it feeds.' : PATHS[path].text}</p></div>
     {trace && S[k] && <div className="trace"><div className="tctl"><PlayButton p={pl} noun="walkthrough" /><button className="ib" aria-label="Previous step" data-tip="Previous step" disabled={k === 0} onClick={() => go7(k - 1)}><ChevronLeft size={24} /></button><button className="ib" aria-label="Next step" data-tip="Next step" disabled={k === 6} onClick={() => go7(k + 1)}><ChevronRight size={24} /></button></div>
       <ol className="tsteps">{S.map((x, i) => <li key={x.name}><button aria-current={i === k ? 'step' : undefined} onClick={() => go7(i)}><i><u style={{ width: `${Math.min(1, Math.max(0, pl.t / STEP - i)) * 100}%` }} /></i>{x.name}</button></li>)}</ol>

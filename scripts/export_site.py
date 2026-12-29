@@ -16,7 +16,7 @@ import polars as pl
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from aeroflow.data import airports as AP
-from aeroflow.evaluation import economic_impact
+from aeroflow.evaluation import economic_impact, phase2_benchmark
 from aeroflow.io import read_json, write_json
 from aeroflow.optimization.policies import CapacityForecast, MilpController, make
 from aeroflow.orchestration.pipeline import Run
@@ -220,16 +220,23 @@ def economics():
             "source": "web/public/data/results.json, replay", "record": str(rec), "record_sha256": hashlib.sha256(rec.read_bytes()).hexdigest()}))
 
 
+def benchmark():
+    """The 222-event benchmark, from the checked event rows in report/results."""
+    cfg = read_json(OUT / "results.json")["config"]
+    write_json(OUT / "phase2.json", phase2_benchmark.build(cfg, read_json(OUT / "network.json")["codes"][:cfg["replay"]["hubs"]]))
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--config", default="configs/full.yaml")
     a.add_argument("--run-id", default="full")
     a.add_argument("--skip-scenarios", action="store_true")
     a.add_argument("--results-only", action="store_true", help="refresh results.json from finished stages")
-    a.add_argument("--economics-only", action="store_true", help="refresh economic_impact.json from results.json")
+    a.add_argument("--economics-only", action="store_true", help="refresh economic_impact.json and phase2.json")
     v = a.parse_args()
     if v.economics_only:
-        return economics()
+        economics()
+        return benchmark()
     run = Run(v.config, v.run_id)
 
     def rep(n):
@@ -247,6 +254,7 @@ def main():
         "recovery_val": rep("recovery_val"), "replay": rep("replay_final"), "replay_val": rep("replay_val"),
         "replay_selection": rep("replay_selection"), "loads": rep("loads"), "queue_check": rep("queue_check"), "weather": rep("weather")})
     economics()
+    benchmark()
     if v.results_only:
         return
     lf, p = pl.scan_parquet(run.work / "flights.parquet"), run.load("panel")

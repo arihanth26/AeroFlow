@@ -90,9 +90,11 @@ def test_published_file_matches_the_results():
 
 
 def test_documents_show_the_same_amounts():
-    c = json.loads((D / "economic_impact.json").read_text())["comparisons"][0]
+    old = json.loads((D / "economic_impact.json").read_text())["comparisons"][0]["net_usd"]
+    new = [p["net_usd"] for p in json.loads((D / "phase2.json").read_text())["plans"].values()]
     for f in ("README.md", "report/report.md"):
-        assert f"{abs(c['net_usd']) / 1e6:,.2f} million" in Path(f).read_text(), f
+        for x in (old, *new):
+            assert f"{x / 1e6:,.2f} million" in Path(f).read_text(), (f, x)
 
 
 def test_no_unsupported_financial_claims():

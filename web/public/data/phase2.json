@@ -1,0 +1,1041 @@
+{
+  "job": "7974867",
+  "git_revision": "1b262262c4dc3eba0e55fafa2d0a9ae3173f4680",
+  "records": {
+    "phase2_events.txt": "060fa0021ba164c9f7a3fe53a783d681a09e040c1f5add3dc6841ae38f177e45",
+    "phase2_core.jsonl": "d4b6073bafee31b77bdabddb7fd4c84d1d130f0d6de3a8359f7ba9740930be8c"
+  },
+  "events": 222,
+  "days": 65,
+  "airports": 41,
+  "replications": 2,
+  "baseline": {
+    "policy": "af",
+    "cost": 219460,
+    "pax_delay_h": 407598
+  },
+  "timeline": {
+    "data": [
+      "2023-01",
+      "2024-12"
+    ],
+    "train_end": "2024-03-01",
+    "validation_end": "2024-07-01",
+    "first_event_utc": "2024-07-01T00:00:00",
+    "last_event_utc": "2024-12-31T14:30:00",
+    "earlier_first_day": "20240705",
+    "earlier_last_day": "20241226",
+    "validation_events": 72,
+    "validation_days": 49,
+    "policies_frozen_utc": "2026-12-26T01:27:42Z",
+    "planning_h": 10,
+    "simulated_h": 19,
+    "flights_per_event": 16103.0,
+    "price_year": 2023
+  },
+  "earlier": {
+    "events": 100,
+    "events_also_here": 100,
+    "airports": 15
+  },
+  "overlap": {
+    "events_sharing_a_day": 196,
+    "most_on_one_day": 30
+  },
+  "value_of_time": {
+    "low": 49.73,
+    "central": 60.22,
+    "high": 74.53,
+    "unit": "USD per passenger-hour"
+  },
+  "cancellation_burden_h": 4.0,
+  "source": {
+    "title": "FAA Airport Benefit-Cost Analysis Guidance",
+    "publisher": "Federal Aviation Administration",
+    "year": 2026,
+    "url": "https://www.faa.gov/regulations_policies/policy_guidance/benefit_cost/FAA-Airport-Benefit-Cost-Guidance.pdf",
+    "table": "Appendix F, Table F-2, intercity air and high-speed rail, all purposes",
+    "price_year": 2023,
+    "unit": "USD per passenger-hour",
+    "personal": 46.16,
+    "business": 80.8
+  },
+  "plans": {
+    "hybrid": {
+      "name": "Unrestricted optimization",
+      "cost": 189238,
+      "cost_change": {
+        "value": -30221.96846846847,
+        "ci95": [
+          -41735.69067805477,
+          -17606.501203208554
+        ]
+      },
+      "aggregate_pct": {
+        "value": -13.77107478585621,
+        "ci95": [
+          -16.647857514377506,
+          -9.450537539251897
+        ]
+      },
+      "event_mean_pct": {
+        "value": -8.681674125870302,
+        "ci95": [
+          -10.488779044207911,
+          -6.59093966847669
+        ]
+      },
+      "event_median_pct": {
+        "value": -5.232897505839681,
+        "ci95": [
+          -7.178675644211046,
+          -2.610385277165344
+        ]
+      },
+      "wins": {
+        "value": 0.8333333333333334,
+        "ci95": [
+          0.7812392979452055,
+          0.8744769874476988
+        ]
+      },
+      "ties": 0,
+      "cancelled": 90.03603603603604,
+      "cancelled_pax": 8368.567567567568,
+      "delay_hours_avoided": 91956.26126126126,
+      "delay_pct": -22.56052833367712,
+      "gross_usd": 5537606.053153152,
+      "cancellation_usd": 2015820.5556756759,
+      "net_usd": 3521785.4974774756,
+      "net": {
+        "value": 3521785.4974774774,
+        "ci95": [
+          1945758.2639931631,
+          4945813.238257339
+        ]
+      },
+      "net_median": {
+        "value": 886558.84,
+        "ci95": [
+          503619.86,
+          1594625.5999999999
+        ]
+      },
+      "net_positive": 0.8288288288288288,
+      "break_even_h": 10.988291666262967,
+      "sensitivity": [
+        {
+          "burden_h": 2,
+          "low_usd": 3740647.1422522515,
+          "central_usd": 4529695.775315314,
+          "high_usd": 5606081.470180178
+        },
+        {
+          "burden_h": 4,
+          "low_usd": 2908309.4119819812,
+          "central_usd": 3521785.4974774756,
+          "high_usd": 4358662.788558557
+        },
+        {
+          "burden_h": 6,
+          "low_usd": 2075971.6817117105,
+          "central_usd": 2513875.219639638,
+          "high_usd": 3111244.106936935
+        },
+        {
+          "burden_h": 8,
+          "low_usd": 1243633.9514414407,
+          "central_usd": 1505964.9418018,
+          "high_usd": 1863825.425315313
+        },
+        {
+          "burden_h": 10,
+          "low_usd": 411296.2211711705,
+          "central_usd": 498054.6639639614,
+          "high_usd": 616406.7436936917
+        },
+        {
+          "burden_h": 12,
+          "low_usd": -421041.5090991007,
+          "central_usd": -509855.6138738757,
+          "high_usd": -631011.9379279306
+        }
+      ],
+      "at_published_delays": [
+        {
+          "hours": 13.7,
+          "what": "passengers on cancelled flights, 2007, modeled",
+          "ref": "Sherry and others, Passenger Trip Delays: 2008 Statistics",
+          "url": "https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf",
+          "net_usd": -1366579.3500360372
+        },
+        {
+          "hours": 15.0,
+          "what": "passengers on cancelled flights, 2008, modeled",
+          "ref": "Sherry and others, Passenger Trip Delays: 2008 Statistics",
+          "url": "https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf",
+          "net_usd": -2021721.0306306323
+        },
+        {
+          "hours": 7.5,
+          "what": "disrupted passengers, 2007, modeled",
+          "ref": "Barnhart and others, Analysis of Passenger Delays and the Tarmac Delay Rule",
+          "url": "https://nextor.umd.edu/files/2019/02/2015_NRS_Barnhart-2dwakqp.pdf",
+          "net_usd": 1757942.5112612597
+        }
+      ],
+      "groups": {
+        "original": {
+          "events": 100,
+          "days": 47,
+          "airports": 15,
+          "cost_pct": {
+            "value": -18.552379145067224,
+            "ci95": [
+              -23.103234292391136,
+              -12.140098233497644
+            ]
+          },
+          "wins": 0.83,
+          "net_usd": 5205358.9888
+        },
+        "new": {
+          "events": 122,
+          "days": 50,
+          "airports": 26,
+          "cost_pct": {
+            "value": -9.085516186313434,
+            "ci95": [
+              -11.026976551716961,
+              -6.344658741899616
+            ]
+          },
+          "wins": 0.8360655737704918,
+          "net_usd": 2141807.2259016396
+        }
+      },
+      "severe_share": 0.5844212424080866,
+      "pct_without_severe": -7.4484636369838855
+    },
+    "hybrid_1pct": {
+      "name": "At most 1% cancelled",
+      "cost": 210295,
+      "cost_change": {
+        "value": -9164.337837837838,
+        "ci95": [
+          -11674.211703924491,
+          -6541.457485667485
+        ]
+      },
+      "aggregate_pct": {
+        "value": -4.175862398221612,
+        "ci95": [
+          -4.633596365677118,
+          -3.4616352764743694
+        ]
+      },
+      "event_mean_pct": {
+        "value": -3.544067832282276,
+        "ci95": [
+          -4.013286375713197,
+          -2.9111783529039634
+        ]
+      },
+      "event_median_pct": {
+        "value": -2.5060975867151383,
+        "ci95": [
+          -3.215490227874788,
+          -1.5436921199278448
+        ]
+      },
+      "wins": {
+        "value": 0.8873873873873874,
+        "ci95": [
+          0.8495264758091928,
+          0.9268326938887367
+        ]
+      },
+      "ties": 2,
+      "cancelled": 3.1981981981981984,
+      "cancelled_pax": 305.31531531531533,
+      "delay_hours_avoided": 18282.436936936938,
+      "delay_pct": -4.485408941894313,
+      "gross_usd": 1100968.3523423416,
+      "cancellation_usd": 73544.35315315316,
+      "net_usd": 1027423.9991891884,
+      "net": {
+        "value": 1027423.9991891892,
+        "ci95": [
+          695629.2941534091,
+          1356129.3564286947
+        ]
+      },
+      "net_median": {
+        "value": 390707.36,
+        "ci95": [
+          255453.24,
+          599670.76
+        ]
+      },
+      "net_positive": 0.8828828828828829,
+      "break_even_h": 59.880510475066394,
+      "sensitivity": [
+        {
+          "burden_h": 2,
+          "low_usd": 878818.9276126119,
+          "central_usd": 1064196.175765765,
+          "high_usd": 1317079.724009008
+        },
+        {
+          "burden_h": 4,
+          "low_usd": 848452.2663513506,
+          "central_usd": 1027423.9991891884,
+          "high_usd": 1271569.4231081072
+        },
+        {
+          "burden_h": 6,
+          "low_usd": 818085.6050900894,
+          "central_usd": 990651.8226126118,
+          "high_usd": 1226059.1222072062
+        },
+        {
+          "burden_h": 8,
+          "low_usd": 787718.943828828,
+          "central_usd": 953879.6460360353,
+          "high_usd": 1180548.8213063052
+        },
+        {
+          "burden_h": 10,
+          "low_usd": 757352.2825675668,
+          "central_usd": 917107.4694594587,
+          "high_usd": 1135038.5204054043
+        },
+        {
+          "burden_h": 12,
+          "low_usd": 726985.6213063055,
+          "central_usd": 880335.2928828821,
+          "high_usd": 1089528.2195045035
+        }
+      ],
+      "at_published_delays": [
+        {
+          "hours": 13.7,
+          "what": "passengers on cancelled flights, 2007, modeled",
+          "ref": "Sherry and others, Passenger Trip Delays: 2008 Statistics",
+          "url": "https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf",
+          "net_usd": 849078.942792792
+        },
+        {
+          "hours": 15.0,
+          "what": "passengers on cancelled flights, 2008, modeled",
+          "ref": "Sherry and others, Passenger Trip Delays: 2008 Statistics",
+          "url": "https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf",
+          "net_usd": 825177.0280180173
+        },
+        {
+          "hours": 7.5,
+          "what": "disrupted passengers, 2007, modeled",
+          "ref": "Barnhart and others, Analysis of Passenger Delays and the Tarmac Delay Rule",
+          "url": "https://nextor.umd.edu/files/2019/02/2015_NRS_Barnhart-2dwakqp.pdf",
+          "net_usd": 963072.6901801794
+        }
+      ],
+      "groups": {
+        "original": {
+          "events": 100,
+          "days": 47,
+          "airports": 15,
+          "cost_pct": {
+            "value": -4.583592487943142,
+            "ci95": [
+              -5.418705515819237,
+              -3.559489299478323
+            ]
+          },
+          "wins": 0.89,
+          "net_usd": 1202249.5438
+        },
+        "new": {
+          "events": 122,
+          "days": 50,
+          "airports": 26,
+          "cost_pct": {
+            "value": -3.7762971154747262,
+            "ci95": [
+              -4.512040153072565,
+              -2.635869622844123
+            ]
+          },
+          "wins": 0.8852459016393442,
+          "net_usd": 884124.3724590164
+        }
+      },
+      "severe_share": 0.3404545528274259,
+      "pct_without_severe": -3.58456476050195
+    },
+    "hybrid_cap0": {
+      "name": "Zero cancellations",
+      "cost": 212847,
+      "cost_change": {
+        "value": -6612.5675675675675,
+        "ci95": [
+          -8195.470752387726,
+          -4637.21916734442
+        ]
+      },
+      "aggregate_pct": {
+        "value": -3.013111558054476,
+        "ci95": [
+          -3.722946539202194,
+          -2.2953071814915114
+        ]
+      },
+      "event_mean_pct": {
+        "value": -2.6337136662769374,
+        "ci95": [
+          -3.113356410279747,
+          -2.06888040936879
+        ]
+      },
+      "event_median_pct": {
+        "value": -1.570793012583938,
+        "ci95": [
+          -2.296942557134033,
+          -1.1268945292063557
+        ]
+      },
+      "wins": {
+        "value": 0.7297297297297297,
+        "ci95": [
+          0.6821989963289854,
+          0.7884642857142857
+        ]
+      },
+      "ties": 2,
+      "cancelled": 0.0,
+      "cancelled_pax": 0.0,
+      "delay_hours_avoided": 11358.441441441442,
+      "delay_pct": -2.7866774535123953,
+      "gross_usd": 684005.3436036024,
+      "cancellation_usd": 0.0,
+      "net_usd": 684005.3436036024,
+      "net": {
+        "value": 684005.3436036037,
+        "ci95": [
+          436476.1929333146,
+          882831.1889320351
+        ]
+      },
+      "net_median": {
+        "value": 265600.31,
+        "ci95": [
+          158709.81,
+          377536.49325000006
+        ]
+      },
+      "net_positive": 0.7207207207207207,
+      "break_even_h": null,
+      "sensitivity": [
+        {
+          "burden_h": 2,
+          "low_usd": 564855.2928828818,
+          "central_usd": 684005.3436036024,
+          "high_usd": 846544.640630629
+        },
+        {
+          "burden_h": 4,
+          "low_usd": 564855.2928828818,
+          "central_usd": 684005.3436036024,
+          "high_usd": 846544.640630629
+        },
+        {
+          "burden_h": 6,
+          "low_usd": 564855.2928828818,
+          "central_usd": 684005.3436036024,
+          "high_usd": 846544.640630629
+        },
+        {
+          "burden_h": 8,
+          "low_usd": 564855.2928828818,
+          "central_usd": 684005.3436036024,
+          "high_usd": 846544.640630629
+        },
+        {
+          "burden_h": 10,
+          "low_usd": 564855.2928828818,
+          "central_usd": 684005.3436036024,
+          "high_usd": 846544.640630629
+        },
+        {
+          "burden_h": 12,
+          "low_usd": 564855.2928828818,
+          "central_usd": 684005.3436036024,
+          "high_usd": 846544.640630629
+        }
+      ],
+      "at_published_delays": [
+        {
+          "hours": 13.7,
+          "what": "passengers on cancelled flights, 2007, modeled",
+          "ref": "Sherry and others, Passenger Trip Delays: 2008 Statistics",
+          "url": "https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf",
+          "net_usd": 684005.3436036024
+        },
+        {
+          "hours": 15.0,
+          "what": "passengers on cancelled flights, 2008, modeled",
+          "ref": "Sherry and others, Passenger Trip Delays: 2008 Statistics",
+          "url": "https://nextor.umd.edu/files/2019/03/2009_NAS_Sherry-15dzesu.pdf",
+          "net_usd": 684005.3436036024
+        },
+        {
+          "hours": 7.5,
+          "what": "disrupted passengers, 2007, modeled",
+          "ref": "Barnhart and others, Analysis of Passenger Delays and the Tarmac Delay Rule",
+          "url": "https://nextor.umd.edu/files/2019/02/2015_NRS_Barnhart-2dwakqp.pdf",
+          "net_usd": 684005.3436036024
+        }
+      ],
+      "groups": {
+        "original": {
+          "events": 100,
+          "days": 47,
+          "airports": 15,
+          "cost_pct": {
+            "value": -2.923027618119554,
+            "ci95": [
+              -4.321630285919641,
+              -1.8040488226636515
+            ]
+          },
+          "wins": 0.72,
+          "net_usd": 681716.8967999999
+        },
+        "new": {
+          "events": 122,
+          "days": 50,
+          "airports": 26,
+          "cost_pct": {
+            "value": -3.101391564456833,
+            "ci95": [
+              -3.9349643066335283,
+              -2.023583453343416
+            ]
+          },
+          "wins": 0.7377049180327869,
+          "net_usd": 685881.1196721311
+        }
+      },
+      "severe_share": 0.31257569874454183,
+      "pct_without_severe": -2.6957872627276207
+    }
+  },
+  "chosen": {
+    "cost": {
+      "dispatch": "af",
+      "fc": "gnn_no_edges",
+      "queue": 2.0,
+      "cancel": 240.0,
+      "replan": 1,
+      "quad": 0.0,
+      "tail": true
+    },
+    "service": {
+      "dispatch": "af",
+      "fc": "gnn_no_edges",
+      "queue": 1.0,
+      "cancel": 240.0,
+      "replan": 2,
+      "quad": 0.0,
+      "tail": true,
+      "budget": 0.01
+    }
+  },
+  "duration": {
+    "history_mae": 85.242,
+    "learned_mae": 64.298,
+    "error_cut_pct": 24.57004762910303,
+    "plan_vs_history_pct": -0.9891704233379928,
+    "chosen_vs_duration": {
+      "diff": -1843.0,
+      "ci95": [
+        -2414.7,
+        -1150.3
+      ],
+      "pct": -0.9645124319006076
+    }
+  },
+  "forecast": {
+    "typical_rmse": 0.1501,
+    "gnn_rmse": 0.1233,
+    "error_cut_pct": 17.854763491005997,
+    "cost_cut_pct": 2.2144709127511875,
+    "oracle_vs_chosen": {
+      "diff": -7137.7,
+      "ci95": [
+        -8422.0,
+        -5727.7
+      ],
+      "pct": -3.7718111584354093
+    }
+  },
+  "scenarios": {
+    "diff": -572.82,
+    "ci95": [
+      -739.25,
+      -387.03
+    ],
+    "pct": -0.3031595660227574
+  },
+  "risk_averse": {
+    "diff": 63.786,
+    "ci95": [
+      -97.125,
+      255.49
+    ],
+    "pct": 0.03386082165020146
+  },
+  "five_airports": {
+    "diff": 3966.8,
+    "ci95": [
+      2300.6,
+      5719.1
+    ],
+    "pct": 2.096196324205498
+  },
+  "limited_solver": {
+    "hybrid_1pct": {
+      "solves": 2220.0,
+      "no_plan": 48.0,
+      "draft_over_limit": 95.0
+    },
+    "hybrid_cap0": {
+      "solves": 4440.0,
+      "no_plan": 114.0,
+      "draft_over_limit": 479.0
+    }
+  },
+  "decomposition": {
+    "events": 4,
+    "limit_s": 300,
+    "sizes": [
+      {
+        "airports": 1.0,
+        "slots": 24.0,
+        "flights": 281.25,
+        "binaries": 4155.2,
+        "full_s": 0.15125,
+        "full_found": 1.0,
+        "split_s": 1.4467,
+        "split_cost_pct": 0.0
+      },
+      {
+        "airports": 1.0,
+        "slots": 48.0,
+        "flights": 658.75,
+        "binaries": 10655.0,
+        "full_s": 0.90003,
+        "full_found": 1.0,
+        "split_s": 2.7838,
+        "split_cost_pct": 0.0
+      },
+      {
+        "airports": 5.0,
+        "slots": 24.0,
+        "flights": 1123.2,
+        "binaries": 16562.0,
+        "full_s": 0.62158,
+        "full_found": 1.0,
+        "split_s": 2.3589,
+        "split_cost_pct": 4.9466
+      },
+      {
+        "airports": 5.0,
+        "slots": 48.0,
+        "flights": 2505.0,
+        "binaries": 40922.0,
+        "full_s": 5.4086,
+        "full_found": 1.0,
+        "split_s": 8.4219,
+        "split_cost_pct": -13.238
+      },
+      {
+        "airports": 10.0,
+        "slots": 24.0,
+        "flights": 2111.5,
+        "binaries": 31229.0,
+        "full_s": 1.5027,
+        "full_found": 1.0,
+        "split_s": 4.0087,
+        "split_cost_pct": 5.997
+      },
+      {
+        "airports": 10.0,
+        "slots": 48.0,
+        "flights": 4579.0,
+        "binaries": 75170.0,
+        "full_s": 16.561,
+        "full_found": 1.0,
+        "split_s": 18.48,
+        "split_cost_pct": 16.147
+      },
+      {
+        "airports": 20.0,
+        "slots": 24.0,
+        "flights": 3288.5,
+        "binaries": 48602.0,
+        "full_s": 3.056,
+        "full_found": 1.0,
+        "split_s": 5.3809,
+        "split_cost_pct": -4.5882
+      },
+      {
+        "airports": 20.0,
+        "slots": 48.0,
+        "flights": 7099.8,
+        "binaries": 116585,
+        "full_s": 972.9,
+        "full_found": 0.25,
+        "split_s": 52.023,
+        "split_cost_pct": -26.293
+      },
+      {
+        "airports": 50.0,
+        "slots": 24.0,
+        "flights": 4590.8,
+        "binaries": 67905.0,
+        "full_s": 7.7032,
+        "full_found": 1.0,
+        "split_s": 16.085,
+        "split_cost_pct": -26.052
+      },
+      {
+        "airports": 50.0,
+        "slots": 48.0,
+        "flights": 9564.0,
+        "binaries": 157392,
+        "full_s": 1207.2,
+        "full_found": 0.25,
+        "split_s": 905.81,
+        "split_cost_pct": -15.558
+      }
+    ]
+  },
+  "policies": {
+    "fcfs": {
+      "cost_min": 263337,
+      "pax_delay_h": 396139,
+      "pax_cancelled": 0.0,
+      "cancelled": 0.0,
+      "circling_min": 64227.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "af": {
+      "cost_min": 219460,
+      "pax_delay_h": 407598,
+      "pax_cancelled": 0.0,
+      "cancelled": 0.0,
+      "circling_min": 15714.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "af_hub": {
+      "cost_min": 248654,
+      "pax_delay_h": 404832,
+      "pax_cancelled": 0.0,
+      "cancelled": 0.0,
+      "circling_min": 45967.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "greedy": {
+      "cost_min": 256812,
+      "pax_delay_h": 394020,
+      "pax_cancelled": 0.0,
+      "cancelled": 0.0,
+      "circling_min": 57188.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "greedy_hub": {
+      "cost_min": 263311,
+      "pax_delay_h": 392710,
+      "pax_cancelled": 0.0,
+      "cancelled": 0.0,
+      "circling_min": 65459.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "head": {
+      "cost_min": 233164,
+      "pax_delay_h": 398431,
+      "pax_cancelled": 0.0,
+      "cancelled": 0.0,
+      "circling_min": 33281.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "adaptive": {
+      "cost_min": 222902,
+      "pax_delay_h": 405536,
+      "pax_cancelled": 0.0,
+      "cancelled": 0.0,
+      "circling_min": 20001.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "phase1_milp": {
+      "cost_min": 233830,
+      "pax_delay_h": 332184,
+      "pax_cancelled": 6456.6,
+      "cancelled": 69.264,
+      "circling_min": 53860.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "af+milp_old": {
+      "cost_min": 198996,
+      "pax_delay_h": 341820,
+      "pax_cancelled": 6437.3,
+      "cancelled": 67.998,
+      "circling_min": 15201.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid": {
+      "cost_min": 189238,
+      "pax_delay_h": 315642,
+      "pax_cancelled": 8368.6,
+      "cancelled": 90.036,
+      "circling_min": 14597.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_1pct": {
+      "cost_min": 210295,
+      "pax_delay_h": 389316,
+      "pax_cancelled": 305.34,
+      "cancelled": 3.1982,
+      "circling_min": 14985.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_fcfs": {
+      "cost_min": 219927,
+      "pax_delay_h": 309032,
+      "pax_cancelled": 8469.6,
+      "cancelled": 91.074,
+      "circling_min": 47795.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_af_hub": {
+      "cost_min": 218322,
+      "pax_delay_h": 312222,
+      "pax_cancelled": 8397.2,
+      "cancelled": 90.309,
+      "circling_min": 44979.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_cap0": {
+      "cost_min": 212847,
+      "pax_delay_h": 396240,
+      "pax_cancelled": 0.0,
+      "cancelled": 0.0,
+      "circling_min": 14705.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_cap0.5": {
+      "cost_min": 212232,
+      "pax_delay_h": 394415,
+      "pax_cancelled": 146.07,
+      "cancelled": 1.4302,
+      "circling_min": 14714.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_cap1": {
+      "cost_min": 211590,
+      "pax_delay_h": 392253,
+      "pax_cancelled": 370.77,
+      "cancelled": 3.4279,
+      "circling_min": 14705.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_cap2": {
+      "cost_min": 210355,
+      "pax_delay_h": 388137,
+      "pax_cancelled": 769.47,
+      "cancelled": 7.1689,
+      "circling_min": 14726.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_cap5": {
+      "cost_min": 208019,
+      "pax_delay_h": 379480,
+      "pax_cancelled": 1772.8,
+      "cancelled": 16.919,
+      "circling_min": 14716.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_fc_none": {
+      "cost_min": 200196,
+      "pax_delay_h": 354362,
+      "pax_cancelled": 3849.4,
+      "cancelled": 40.43,
+      "circling_min": 15327.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_fc_persistence": {
+      "cost_min": 196507,
+      "pax_delay_h": 299582,
+      "pax_cancelled": 16085.0,
+      "cancelled": 154.69,
+      "circling_min": 14496.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_fc_climatology": {
+      "cost_min": 193229,
+      "pax_delay_h": 332762,
+      "pax_cancelled": 5950.4,
+      "cancelled": 62.903,
+      "circling_min": 14911.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_fc_lgbm_local": {
+      "cost_min": 188871,
+      "pax_delay_h": 316155,
+      "pax_cancelled": 8032.3,
+      "cancelled": 86.428,
+      "circling_min": 14650.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_fc_lgbm_graph": {
+      "cost_min": 188854,
+      "pax_delay_h": 315387,
+      "pax_cancelled": 8219.3,
+      "cancelled": 88.178,
+      "circling_min": 14641.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_fc_gnn": {
+      "cost_min": 188950,
+      "pax_delay_h": 316665,
+      "pax_cancelled": 7975.3,
+      "cancelled": 86.218,
+      "circling_min": 14590.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_fc_dur_history": {
+      "cost_min": 192990,
+      "pax_delay_h": 331059,
+      "pax_cancelled": 6243.3,
+      "cancelled": 65.883,
+      "circling_min": 14931.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_fc_dur_quantile": {
+      "cost_min": 192868,
+      "pax_delay_h": 317026,
+      "pax_cancelled": 9757.0,
+      "cancelled": 97.088,
+      "circling_min": 14792.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_fc_dur_survival": {
+      "cost_min": 191081,
+      "pax_delay_h": 318901,
+      "pax_cancelled": 8408.9,
+      "cancelled": 85.014,
+      "circling_min": 14763.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_fc_oracle": {
+      "cost_min": 182100,
+      "pax_delay_h": 304524,
+      "pax_cancelled": 7840.1,
+      "cancelled": 85.52,
+      "circling_min": 14138.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_scen_b0": {
+      "cost_min": 188377,
+      "pax_delay_h": 315957,
+      "pax_cancelled": 7860.9,
+      "cancelled": 85.932,
+      "circling_min": 14598.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_scen_b0.5": {
+      "cost_min": 188327,
+      "pax_delay_h": 314732,
+      "pax_cancelled": 8159.4,
+      "cancelled": 89.236,
+      "circling_min": 14560.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_scen_b1": {
+      "cost_min": 188441,
+      "pax_delay_h": 314130,
+      "pax_cancelled": 8373.5,
+      "cancelled": 91.459,
+      "circling_min": 14544.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_w_flight": {
+      "cost_min": 193056,
+      "pax_delay_h": 315306,
+      "pax_cancelled": 10374.0,
+      "cancelled": 88.009,
+      "circling_min": 14625.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_w_cargo": {
+      "cost_min": 209089,
+      "pax_delay_h": 301829,
+      "pax_cancelled": 21933.0,
+      "cancelled": 214.88,
+      "circling_min": 14267.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_w_both": {
+      "cost_min": 190163,
+      "pax_delay_h": 315617,
+      "pax_cancelled": 8841.7,
+      "cancelled": 95.034,
+      "circling_min": 14586.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    },
+    "hybrid_scope": {
+      "cost_min": 193205,
+      "pax_delay_h": 308637,
+      "pax_cancelled": 12258.0,
+      "cancelled": 124.98,
+      "circling_min": 14277.0,
+      "unfinished": 0.0,
+      "flights": 16103.0
+    }
+  }
+}

@@ -5,6 +5,7 @@ Unfinished results print as "Pending". Nothing is typed in by hand.
 """
 from __future__ import annotations
 
+import datetime as dt
 import re
 import shutil
 import subprocess
@@ -21,6 +22,7 @@ from aeroflow.io import read_json
 D, R = Path("web/public/data"), Path("report")
 EDA, NET, RES, CASES, PAR = (read_json(D / f"{n}.json") for n in ("eda", "network", "results", "cases", "pareto"))
 ECO = read_json(D / "economic_impact.json") if (D / "economic_impact.json").exists() else None
+P2 = read_json(D / "phase2.json")
 SC = {k: read_json(D / "scenarios" / f"{k}.json") for k in ("atl", "ord", "dfw", "den")}
 POL = {"original_fcfs": "Original schedule", "arrivals_first": "Arrivals first", "greedy_downstream": "Greedy by later legs",
        "ration_by_schedule": "Ration by schedule", "milp_once": "Optimized once", "milp_no_forecast": "Optimized, no forecast",
@@ -31,7 +33,7 @@ MOD = {"historical": "Historical average", "persistence": "Persistence", "linear
        "gnn_no_edges": "Graph network, no edges"}
 HZ = {"1": "30 min", "2": "1 h", "6": "3 h", "12": "6 h"}
 C = {"original_fcfs": "#d9541e", "ration_by_schedule": "#257de0", "milp_historical": "#008a78", "no_disruption": "#7a8699"}
-LEFT = {"Response", "Event", "Service variability"}
+LEFT = {"Response", "Period or value", "Event", "Service variability"}
 PENDING = "*Pending. This result appears when the held-out evaluation finishes.*"
 
 
@@ -237,6 +239,62 @@ def economic_context():
             for x in ECO["comparisons"]])}
 
 
+def month(iso, back=0):
+    return f"{dt.date.fromisoformat(iso[:10]) - dt.timedelta(days=back):%B %Y}"
+
+
+def benchmark_context():
+    """The 222-event benchmark. Plans: u unrestricted, o at most 1 percent, z zero cancellations."""
+    b, t = P2, P2["timeline"]
+    plans = b["plans"]
+    y, H = t["price_year"], b["cancellation_burden_h"]
+
+    def ci(x, d=1, k=1.):
+        return f"{n(k * x['ci95'][0], d)} to {n(k * x['ci95'][1], d)}"
+
+    def cut(x, d=1):
+        lo, hi = sorted(-v for v in x["ci95"])
+        return f"{n(lo, d)}% to {n(hi, d)}%"
+    c = {"b_n": b["events"], "b_days": b["days"], "b_air": b["airports"], "b_reps": b["replications"], "b_job": b["job"], "b_year": y, "b_t": n(H),
+         "b_from": month(t["first_event_utc"]), "b_to": month(t["last_event_utc"]), "b_data0": month(t["data"][0] + "-01"), "b_data1": month(t["data"][1] + "-01"),
+         "b_train1": month(t["train_end"], 1), "b_val0": month(t["train_end"]), "b_val1": month(t["validation_end"], 1), "b_valn": t["validation_events"], "b_vald": t["validation_days"],
+         "b_sim": t["simulated_h"], "b_plan": t["planning_h"], "b_fl": n(t["flights_per_event"]), "b_share": b["overlap"]["events_sharing_a_day"], "b_max": b["overlap"]["most_on_one_day"],
+         "b_old": b["earlier"]["events_also_here"], "b_oldair": b["earlier"]["airports"]}
+    for k, p in (("u", "hybrid"), ("o", "hybrid_1pct"), ("z", "hybrid_cap0")):
+        x = plans[p]
+        c |= {f"{k}_pct": n(-x["aggregate_pct"]["value"], 1), f"{k}_ci": cut(x["aggregate_pct"]), f"{k}_mean": n(-x["event_mean_pct"]["value"], 1), f"{k}_meanci": cut(x["event_mean_pct"]),
+              f"{k}_med": n(-x["event_median_pct"]["value"], 1), f"{k}_medci": cut(x["event_median_pct"]), f"{k}_win": n(100 * x["wins"]["value"]), f"{k}_winci": ci(x["wins"], 0, 100),
+              f"{k}_canc": n(x["cancelled"]), f"{k}_pax": n(x["cancelled_pax"]), f"{k}_net": usd(x["net_usd"]), f"{k}_gross": usd(x["gross_usd"]), f"{k}_burden": usd(x["cancellation_usd"]),
+              f"{k}_netci": f"{usd(x['net']['ci95'][0])} to {usd(x['net']['ci95'][1])}", f"{k}_netmed": usd(x["net_median"]["value"]), f"{k}_dh": n(x["delay_hours_avoided"]),
+              f"{k}_even": n(x["break_even_h"], 1) if x["break_even_h"] else "none", f"{k}_sev": n(100 * x["severe_share"]), f"{k}_rest": n(-x["pct_without_severe"], 1),
+              f"{k}_old": n(-x["groups"]["original"]["cost_pct"]["value"], 1), f"{k}_oldci": cut(x["groups"]["original"]["cost_pct"]), f"{k}_new": n(-x["groups"]["new"]["cost_pct"]["value"], 1),
+              f"{k}_newci": cut(x["groups"]["new"]["cost_pct"]), f"{k}_newwin": n(100 * x["groups"]["new"]["wins"]), f"{k}_newn": x["groups"]["new"]["events"], f"{k}_newair": x["groups"]["new"]["airports"],
+              f"{k}_n07": usd(x["at_published_delays"][0]["net_usd"]), f"{k}_n08": usd(x["at_published_delays"][1]["net_usd"]), f"{k}_nd": usd(x["at_published_delays"][2]["net_usd"])}
+    z = plans["hybrid_cap0"]
+    c["z_clear"] = "Both intervals exclude zero, so the gain is statistically distinguishable from none" if z["net"]["ci95"][0] > 0 > z["aggregate_pct"]["ci95"][1] else "The intervals do not exclude zero, so the gain is not established"
+    names = {"hybrid": "Unrestricted", "hybrid_1pct": "At most 1% cancelled", "hybrid_cap0": "Zero cancellations"}
+    c["b_table"] = table(["Strategy", "Cost change, %", "Flights cancelled", "Events won, %", f"Passenger time benefit, million {y} USD"], [
+        [names[p], f"{n(x['aggregate_pct']['value'], 1)} [{ci(x['aggregate_pct'])}]", n(x["cancelled"]), n(100 * x["wins"]["value"]), f"{n(x['net_usd'] / 1e6, 2)} [{ci(x['net'], 2, 1e-6)}]"] for p, x in plans.items()])
+    c["b_views"] = table(["Strategy", "Aggregate cost, %", "Mean of events, %", "Median event, %", "Earlier airports, %", "New airports, %"], [
+        [names[p], *(f"{n(v['value'], 1)} [{ci(v)}]" for v in (x["aggregate_pct"], x["event_mean_pct"], x["event_median_pct"], x["groups"]["original"]["cost_pct"], x["groups"]["new"]["cost_pct"]))] for p, x in plans.items()])
+    v, u = b["value_of_time"], plans["hybrid"]
+    c["b_sens"] = table(["Assumed hours per cancelled passenger", f"Lower value, \\${v['low']:.2f}", f"Central value, \\${v['central']:.2f}", f"Upper value, \\${v['high']:.2f}"],
+                        [[r["burden_h"], *(n(r[f"{k}_usd"] / 1e6, 2) for k in ("low", "central", "high"))] for r in u["sensitivity"]])
+    c["b_time"] = table(["Item", "Period or value"], [["Historical flight data", f"{c['b_data0']} to {c['b_data1']}"], ["Model training", f"{c['b_data0']} to {c['b_train1']}"],
+                        ["Validation", f"{c['b_val0']} to {c['b_val1']}, {c['b_valn']} events on {c['b_vald']} days"], ["Held-out evaluation", f"{c['b_from']} to {c['b_to']}, {c['b_n']} events on {c['b_days']} days"],
+                        ["Airports evaluated", f"{c['b_air']}: {c['b_oldair']} from the earlier benchmark, {c['u_newair']} new"], ["Simulated per event", f"{c['b_sim']} hours of national flights (about {c['b_fl']})"],
+                        ["Planning horizon", f"{c['b_plan']} hours"], ["Dollar price year", y]])
+    d, f, s, five, z5, lim = b["duration"], b["forecast"], b["scenarios"], b["five_airports"], b["decomposition"], b["limited_solver"]["hybrid_cap0"]
+    big = [r for r in z5["sizes"] if r["airports"] >= 20 and r["slots"] == 48]
+    q = [r["split_cost_pct"] for r in z5["sizes"]]
+    c |= {"d_err": n(d["error_cut_pct"]), "d_l": n(d["learned_mae"]), "d_h": n(d["history_mae"]), "d_plan": n(-d["plan_vs_history_pct"], 1), "d_worse": n(-d["chosen_vs_duration"]["pct"], 1),
+          "f_err": n(f["error_cut_pct"]), "f_cost": n(f["cost_cut_pct"]), "f_or": n(-f["oracle_vs_chosen"]["pct"], 1), "s_pct": n(-s["pct"], 1), "s_diff": f"{n(s['diff'])} minutes [{n(s['ci95'][0])}, {n(s['ci95'][1])}]",
+          "ra_diff": f"{n(b['risk_averse']['diff'])} minutes [{n(b['risk_averse']['ci95'][0])}, {n(b['risk_averse']['ci95'][1])}]", "v_pct": n(five["pct"], 1),
+          "v_diff": f"{n(five['diff'])} minutes [{n(five['ci95'][0])}, {n(five['ci95'][1])}]", "l_none": n(100 * lim["no_plan"] / lim["solves"], 1), "l_over": n(100 * lim["draft_over_limit"] / lim["solves"]),
+          "h5_n": z5["events"], "h5_lim": z5["limit_s"], "h5_found": n(100 * big[0]["full_found"]), "h5_20": f"{n(big[0]['split_s'])} against {n(big[0]['full_s'])}", "h5_50": f"{n(big[1]['split_s'])} against {n(big[1]['full_s'])}", "h5_best": n(-min(q)), "h5_worst": n(max(q))}
+    return c
+
+
 def context():
     q, a, d = EDA["quality"], SC["atl"], SC["den"]
     ka, kd = a["policies"], d["policies"]
@@ -303,6 +361,10 @@ def context():
         ctx |= replay_context()
     if ECO:
         ctx |= economic_context()
+    extra = benchmark_context()
+    if set(extra) & set(ctx):
+        raise ValueError(f"duplicate names: {set(extra) & set(ctx)}")
+    ctx |= extra
     return ctx
 
 
