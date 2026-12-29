@@ -22,11 +22,23 @@ export const period = (b: any) => `${month(b.timeline.first_event_utc)} and ${mo
 
 export const HeroValue = ({ b, at }: { b: any; at: 'in' | 'below' }) => <div className={`heroval ${at}`}><b>{thousands(b.plans.hybrid_cap0.net_usd)}</b> estimated passenger time {b.plans.hybrid_cap0.net_usd >= 0 ? 'benefit' : 'loss'} per disruption, without cancelling a flight<Info k="econ_zero" /></div>;
 
+/** Wording for the headline information icons. Every figure is read from the benchmark. */
+export const headline = (b: any): Record<'m_events' | 'm_cost' | 'm_wins' | 'm_value' | 'm_plans', string> => {
+  const a: Plan = b.plans.hybrid, o: Plan = b.plans.hybrid_1pct, z: Plan = b.plans.hybrid_cap0, pc = (p: Plan) => fmt(-p.aggregate_pct.value, 1), win = (p: Plan) => fmt(100 * p.wins.value);
+  return {
+    m_events: `Real capacity losses at ${b.airports} US airports, on ${b.days} days between ${period(b)}. Each was replayed in simulation under different recovery strategies. Some share a day, so they are not fully independent.`,
+    m_cost: `Total delay, waiting and cancellation cost across all events, against landing aircraft first. It is a model score, not airline spending. This plan cancels about ${fmt(a.cancelled)} flights per disruption. Severe events weigh most: the median event improved ${fmt(-a.event_median_pct.value, 1)}%.`,
+    m_wins: `This plan had a lower modeled cost than landing aircraft first in about ${win(a)} of every 100 events. In the rest, the simple rule did as well or better. It is not a prediction accuracy score.`,
+    m_value: `Average value of passenger time saved against landing aircraft first, using the FAA value of an hour in ${b.timeline.price_year} dollars. This separate plan cancels no flights. It is a modeled benefit, not money airlines save, and not a yearly total.`,
+    m_plans: `These results do not come from one plan. Unrestricted: ${pc(a)}% lower cost, ${win(a)}% of events won, ${fmt(a.cancelled)} flights cancelled, ${usd(a.net_usd)} benefit. At most 1% cancelled: ${pc(o)}%, ${win(o)}%, ${fmt(o.cancelled)} flights, ${usd(o.net_usd)}. None cancelled: ${pc(z)}%, ${win(z)}%, ${usd(z.net_usd)}.`,
+  };
+};
+
 export function Discovered({ b }: { b: any }) {
-  const a: Plan = b.plans.hybrid, z: Plan = b.plans.hybrid_cap0;
+  const a: Plan = b.plans.hybrid, z: Plan = b.plans.hybrid_cap0, tip = headline(b);
   return <section><h2>What we discovered</h2><p className="note">Evaluated across {b.events} historical airport disruptions at {b.airports} US airports between {period(b)}.</p>
-    <dl className="scale big">{[[fmt(b.events), 'historical disruptions replayed'], [`${fmt(-a.aggregate_pct.value, 1)}%`, 'lower modeled disruption cost, unrestricted plan'], [`${fmt(100 * a.wins.value)}%`, 'scenario win rate, unrestricted plan'], [thousands(z.net_usd), 'estimated passenger time benefit per disruption, zero-cancellation plan']].map(([v, t]) => <div key={t}><dt>{t}</dt><dd>{v}</dd></div>)}</dl>
-    <p className="lead">AeroFlow reduced modeled disruption costs by {fmt(-a.aggregate_pct.value, 1)}% and beat the simple rule of landing aircraft first in {fmt(100 * a.wins.value)}% of events. That unrestricted plan cancels {fmt(a.cancelled)} flights per disruption. A separate plan that cancels none still cut costs by {fmt(-z.aggregate_pct.value)}%, worth an estimated {whole(z.net_usd)} of passenger time per disruption in {b.timeline.price_year} dollars.<Info k="econ_zero" /> <a href="#/optimization">See the evidence</a>.</p></section>;
+    <dl className="scale big">{([[fmt(b.events), 'historical disruptions replayed', 'm_events'], [`${fmt(-a.aggregate_pct.value, 1)}%`, 'lower modeled disruption cost, unrestricted plan', 'm_cost'], [`${fmt(100 * a.wins.value)}%`, 'scenario win rate, unrestricted plan', 'm_wins'], [thousands(z.net_usd), 'estimated passenger time benefit per disruption, zero-cancellation plan', 'm_value']] as [string, string, keyof typeof tip][]).map(([v, t, k]) => <div key={t}><dt>{t}<Info k={k} text={tip[k]} /></dt><dd>{v}</dd></div>)}</dl>
+    <p className="lead">AeroFlow reduced modeled disruption costs by {fmt(-a.aggregate_pct.value, 1)}% and beat the simple rule of landing aircraft first in {fmt(100 * a.wins.value)}% of events. That unrestricted plan cancels {fmt(a.cancelled)} flights per disruption. A separate plan that cancels none still cut costs by {fmt(-z.aggregate_pct.value)}%, worth an estimated {whole(z.net_usd)} of passenger time per disruption in {b.timeline.price_year} dollars.<Info k="m_plans" text={tip.m_plans} /> <a href="#/optimization">See the evidence</a>.</p></section>;
 }
 
 const Pct = ({ x }: { x: Ci }) => <>{fmt(x.value, 1)}%<small>{fmt(x.ci95[0], 1)}% to {fmt(x.ci95[1], 1)}%</small></>;

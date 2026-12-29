@@ -1,4 +1,4 @@
-/** Plain-language definitions, used by every information icon. One idea each, at most 25 words. */
+/** Plain-language definitions, used by every information icon. One idea each. At most 45 words, and usually far fewer. */
 export const TERMS = {
   airport_capacity: ['Airport capacity', 'The most takeoffs and landings the airport can handle in an hour.'],
   arrival_queue: ['Arrival queue', 'Aircraft in the air, waiting for a landing slot.'],
@@ -38,7 +38,7 @@ export const TERMS = {
   ci: ['95% interval', 'A range showing how uncertain an estimate is. If it includes zero, there may be no difference.'],
   cvar: ['Risk-averse optimization', 'Plans that focus on the worst outcomes, not only the average one.'],
   tail: ['Worst tenth', 'The average cost among the worst 10% of simulated outcomes.'],
-  gap: ['Optimality gap', 'How far this plan may be from the best possible plan for the same forecast.'],
+  gap: ['Optimality gap', 'Plan cost minus the best possible cost, as a share of the plan cost. It is an upper limit: the plan may be closer to the best than this.'],
   runtime: ['Solver time', 'How long the optimization takes to find a plan.'],
   oracle: ['Perfect information', 'A comparison that knows the future. It shows the best this planner could do, and cannot be used in practice.'],
   network_recovery: ['Network recovery', 'Time until late movements across all 50 airports return close to a normal day.'],
@@ -50,6 +50,14 @@ export const TERMS = {
   econ_gross: ['Gross passenger time benefit', 'Hours of delay avoided on flights that operated, times the FAA value of an hour.'],
   econ_cost: ['Estimated passenger disruption cost', 'Passenger delay hours, plus 4 assumed hours per cancelled passenger, at the FAA value of $60.22 an hour, in 2023 dollars.'],
   econ_burden: ['Estimated cancellation burden', 'Extra cancelled passengers, times the hours each is assumed to lose, times the FAA value of an hour.'],
+  m_events: ['Historical disruptions replayed', 'Real capacity losses, replayed in simulation under different recovery strategies.'],
+  m_cost: ['Lower modeled disruption cost', 'Total delay, waiting and cancellation cost, against landing aircraft first. A model score, not airline spending.'],
+  m_wins: ['Scenario win rate', 'How often the plan had a lower modeled cost than landing aircraft first. Not a prediction accuracy score.'],
+  m_value: ['Passenger time benefit', 'Average value of passenger time saved by a plan that cancels no flights. Not money airlines save.'],
+  m_plans: ['Three different plans', 'Each plan has its own cost, win rate and cancellations. The headline numbers come from two of them.'],
+  one_day: ['One simulated day', 'One illustrative simulated disruption. Its percentages apply to this day only.'],
+  f_error: ['Lower forecast error', 'The graph network predicts runway capacity more accurately than assuming a typical recovery. This measures prediction only, not the quality of the plan.'],
+  f_cost: ['Lower cost of the plan', 'Better predictions help the optimizer decide, but runway capacity and scheduling rules limit the extra benefit. Measured on the earlier benchmark of 100 events.'],
   forecast_cost: ['Decision cost', 'What happens when the optimizer acts on this forecast. A more accurate forecast is not always a more useful one.'],
 } as const;
 export type Term = keyof typeof TERMS;

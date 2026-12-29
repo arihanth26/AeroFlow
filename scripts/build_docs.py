@@ -8,6 +8,7 @@ from __future__ import annotations
 import datetime as dt
 import re
 import shutil
+import statistics
 import subprocess
 from pathlib import Path
 
@@ -130,6 +131,17 @@ def paired_table(target, d):
             f"{f[h][target]['paired'][k]['diff']:+.{d}f} [{f[h][target]['paired'][k]['ci95'][0]:+.{d}f}, "
             f"{f[h][target]['paired'][k]['ci95'][1]:+.{d}f}]" for h in HZ)])
     return table(["Comparison", *HZ.values()], rows)
+
+
+def gap_text():
+    """Solver gaps of the stored Disruption Lab plans: the solver's own figure and the gap in plan cost."""
+    s = [z for x in SC.values() for z in x["policies"]["milp_historical"]["solves"] if z["incumbent"]]
+    known = sorted((z for z in s if z["gap"] is not None), key=lambda z: z["gap"])
+    if len(known) < len(s) or any(z["solver_gap"] is None or z["solver_gap"] > .01 for z in s):
+        raise SystemExit("a stored solve lacks a gap or missed its tolerance: rewrite the report text")
+    top, g = known[-1], [z["gap"] for z in known]
+    return {"gap_n": len(s), "gap_raw": n(100 * max(z["solver_gap"] for z in s), 2), "gap_med": n(100 * statistics.median(g), 1),
+            "gap_min": n(100 * g[0], 1), "gap_max": n(100 * g[-1], 1), "gap_abs": n(top["objective"] - top["bound"])}
 
 
 def interval_text():
@@ -317,7 +329,7 @@ def context():
         "atl_q1": n(ka["milp_historical"]["kpis"]["peak_queue"]), "den_c": n(kd["milp_historical"]["kpis"]["cancelled"]),
         "den_o": n(kd["original_fcfs"]["kpis"]["cost_min"]), "den_m": n(kd["milp_historical"]["kpis"]["cost_min"]),
         "wins": len(wins), "bin": n(max(s["binaries"] for s in sol)), "con": n(max(s["constraints"] for s in sol)),
-        "secs": n(max(s["seconds"] for s in sol), 1), "gap": n(100 * max(s["gap"] for s in sol), 2),
+        "secs": n(max(s["seconds"] for s in sol), 1), **gap_text(),
         "scenario_table": scenario_table(), "mae_table": forecast_table("delay", "mae", 2),
         "brier_table": forecast_table("congested", "brier", 4), "paired_delay": paired_table("delay", 2),
         "paired_cong": paired_table("congested", 4), "interval": interval_text(), "recovery_table": recovery_table(),

@@ -211,6 +211,7 @@ This README is generated. Edit `docs/README.template.md` and run `python scripts
 ## Limits worth knowing
 
 - Records cover domestic flights of reporting airlines, so traffic and capacity are lower bounds.
+- The solver's 1% stopping tolerance applies to its internal score, not to the plan cost shown on the site. The Disruption Lab lists the gap in plan cost, and the report explains the difference.
 - Queues are simulated. In the replays, capacity is inferred from recorded movements.
 - Passenger and cargo loads are monthly averages for each airline and route, not counts for each flight.
 - A cancellation is priced at 240 delay minutes and circling at twice a ground minute. Both are assumptions, and the rankings depend on them.

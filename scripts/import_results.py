@@ -37,7 +37,7 @@ def main():
             policy = r[3]
         elif r[2] == "solver":
             rec[k]["policies"].setdefault(r[1], {})["solver"] = dict(
-                zip(("solves", "median_s", "max_s", "max_gap", "no_incumbent"), r[3:], strict=True))
+                zip(("solves", "median_s", "max_s", "max_solver_gap", "no_incumbent"), r[3:], strict=True))
         else:
             rec[k]["policies"].setdefault(r[1], {})[r[2]] = {"mean": r[3], "vs_original": r[4], "ci95": r[5:]}
     for name, x in (("forecast_final", fc), ("selection", {"forecast": sel, "policy_selected": policy}),

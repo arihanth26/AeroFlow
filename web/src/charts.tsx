@@ -1,6 +1,8 @@
 import { useId, useRef, useState, useLayoutEffect, type ReactNode } from 'react';
 import { scaleLinear } from 'd3-scale';
 import { fmt } from './data';
+import type { Term } from './glossary';
+import { Info } from './ui';
 
 export function useWidth(): [React.RefObject<HTMLDivElement | null>, number] {
   const r = useRef<HTMLDivElement>(null), [w, set] = useState(600);
@@ -35,11 +37,11 @@ export function Lines({ x, series, h = 220, fx = v => fmt(v), fy = v => fmt(v), 
 }
 export const Legend = ({ items }: { items: { name: string; color: string; dash?: string }[] }) => <div className="legend">{items.map(s => <span key={s.name}><i style={{ background: s.color }} />{s.name}</span>)}</div>;
 
-export type Bar = { name: string; v: number; color?: string; note?: string; lo?: number; hi?: number };
+export type Bar = { name: string; v: number; color?: string; note?: string; lo?: number; hi?: number; info?: Term };
 export function Bars({ data, f = v => fmt(v), label, max }: { data: Bar[]; f?: (v: number) => string; label: string; max?: number }) {
   const top = max ?? Math.max(...data.map(d => Math.max(d.v, d.hi ?? 0)), 1e-9);
   return <div className="bars" role="img" aria-label={`${label}: ${data.map(d => `${d.name} ${f(d.v)}`).join(', ')}`}>
-    {data.map(d => <div key={d.name} title={d.note}><span className="bn">{d.name}</span><span className="bt"><i style={{ width: `${Math.max(0, d.v / top) * 100}%`, background: d.color ?? 'var(--s2)' }} /></span><span className="bv">{f(d.v)}</span></div>)}
+    {data.map(d => <div key={d.name} title={d.note}><span className="bn">{d.name}{d.info && <Info k={d.info} />}</span><span className="bt"><i style={{ width: `${Math.max(0, d.v / top) * 100}%`, background: d.color ?? 'var(--s2)' }} /></span><span className="bv">{f(d.v)}</span></div>)}
   </div>;
 }
 export type Dot = { x: number; y: number; name: string; color?: string; r?: number; lab?: boolean; text?: string; tip?: string; hollow?: boolean };

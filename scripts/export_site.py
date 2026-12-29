@@ -19,6 +19,7 @@ from aeroflow.data import airports as AP
 from aeroflow.evaluation import economic_impact, phase2_benchmark
 from aeroflow.io import read_json, write_json
 from aeroflow.optimization.policies import CapacityForecast, MilpController, make
+from aeroflow.optimization.recovery import relative_gap
 from aeroflow.orchestration.pipeline import Run
 from aeroflow.simulation import episodes as E
 from aeroflow.simulation.engine import draw, kpis, queue_on, reference, simulate, validate
@@ -154,10 +155,29 @@ def scenario(lf, p, nominal, dur, rc, seed, s) -> dict:
             "asked_dep": r1(asked[keep, 0]), "dep": r1(r["dep"][keep]), "asked_arr": r1(asked[keep, 1]),
             "arr": r1(r["arr"][keep]), "cancelled": [k for k, i in enumerate(keep) if r["status"][i] == "cancelled"],
             "queue5": queue.tolist(), "kpis": kpis(inst, r, ref),
-            "solves": [{k: v for k, v in z.items() if k not in ("message", "status")}
+            "solves": [{k: v for k, v in z.items() if k not in ("message", "status", "tolerance")}
                        for z in getattr(ctl, "solves", [])]}
         print(sid, name, {k: round(v) for k, v in out["policies"][name]["kpis"].items()}, flush=True)
     return out
+
+
+def correct_gaps():
+    """Recompute displayed gaps in stored files from the stored plan cost and bound. Nothing is solved again.
+
+    Files written before this correction hold only the solver's own gap, under the name "gap"."""
+    for f in sorted((OUT / "scenarios").glob("*.json")):
+        x = read_json(f)
+        for r in x["policies"].values():
+            for z in r["solves"]:
+                z.setdefault("solver_gap", z["gap"] if z["incumbent"] else None)
+                z["gap"] = relative_gap(z.get("objective"), z.get("bound"))
+        write_json(f, x)
+    x = read_json(OUT / "results.json")
+    for k in ("recovery", "recovery_val"):
+        for r in ((x.get(k) or {}).get("policies") or {}).values():
+            if "max_gap" in r.get("solver", {}):
+                r["solver"]["max_solver_gap"] = r["solver"].pop("max_gap")
+    write_json(OUT / "results.json", x)
 
 
 def pareto(lf, p, nominal, dur, rc, seed, s) -> dict:
@@ -233,10 +253,13 @@ def main():
     a.add_argument("--skip-scenarios", action="store_true")
     a.add_argument("--results-only", action="store_true", help="refresh results.json from finished stages")
     a.add_argument("--economics-only", action="store_true", help="refresh economic_impact.json and phase2.json")
+    a.add_argument("--gaps-only", action="store_true", help="recompute displayed solver gaps in stored files")
     v = a.parse_args()
     if v.economics_only:
         economics()
         return benchmark()
+    if v.gaps_only:
+        return correct_gaps()
     run = Run(v.config, v.run_id)
 
     def rep(n):

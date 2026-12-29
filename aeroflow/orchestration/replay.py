@@ -166,7 +166,7 @@ def one(inst, pol, preds, errors, nominal, c, seed, e, out, prices):
         reps.append(kpis(inst, r, reference(inst, dr, nominal)))
         solves += getattr(ctl, "solves", [])
     write_json(Path(out) / f"{e['id']}__{pol}.json", {"episode": e, "policy": pol, "reps": reps, "solves": [
-        {k: s.get(k) for k in ("seconds", "gap", "incumbent", "binaries")} for s in solves], "seconds": time.time() - t0})
+        {k: s.get(k) for k in ("seconds", "gap", "solver_gap", "termination", "incumbent", "binaries")} for s in solves], "seconds": time.time() - t0})
 
 
 def residuals(preds, cap, sp, hubs, n, seed):

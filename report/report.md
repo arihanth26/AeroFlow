@@ -154,7 +154,13 @@ $$q_{sat}\ \ge\ q_{sa,t-1} + m_{at}(x) - k_{sat},\qquad q_{sat}\ge 0 \quad \fora
 
 Here $d_{ft}$ is delay in minutes, $D(d)=d+d^2/480$ is mildly convex so delay is not piled on a few flights, $C=240$ prices a cancellation, $\ell_f$ is the least number of slots between two legs of one aircraft, $m_{at}(x)$ counts movements, $k_{sat}$ is capacity and $Q_s=c_q\sum q_{sat}$ is queue cost. The rotation constraint also cancels later legs when an aircraft's earlier leg is cancelled. CVaR uses the linear form of Rockafellar and Uryasev [9].
 
-The plan is rebuilt every two hours from the simulated state. Cancellations are irreversible, so only those due before the next replan are committed. HiGHS [10] solves each problem with a 1% gap target. In the Atlanta scenario the largest had 19,332 binary variables and 12,304 constraints, no solve took longer than 2.0 seconds, and the largest final gap was 0.95%.
+The plan is rebuilt every two hours from the simulated state. Cancellations are irreversible, so only those due before the next replan are committed. HiGHS [10] solves each problem. In the Atlanta scenario the largest had 19,332 binary variables and 12,304 constraints, and no solve took longer than 2.0 seconds.
+
+**How close to optimal.** The solver may stop once its relative gap is at or below a set tolerance: 1%, or 2% for the plans with a cancellation limit. That test uses the solver's internal objective $\tilde z = z - C\sum_f w_f$, which leaves out the constant cost of cancelling every flight. The plan cost $z$ and lower bound $\underline{z}$ reported here include it. The two relative gaps share a numerator but not a denominator:
+
+$$g_{\text{solver}}=\frac{|z-\underline{z}|}{|\tilde z|},\qquad g=\frac{|z-\underline{z}|}{|z|}.$$
+
+So a 1% tolerance does not mean the plan cost is within 1% of its optimum. In the 20 stored solves of the four Disruption Lab scenarios, the solver's own gap never exceeded 0.95%, and every solve stopped by reaching the tolerance, well before its time limit. The gap in plan cost had a median of 4.2% and ranged from 0.4% to 32.4%. The largest values occur late in the day, when little cost is left to divide by: the 32.4% case is a difference of 247 delay minutes. Each value is an upper limit on the distance from the best plan. Earlier versions of this report quoted the solver's internal figure without this distinction. The correction changes how the gap is reported, and does not change any plan or simulated result.
 
 **Known approximation.** Queueing is priced as a cost, and does not push back later legs inside the plan. The simulator does model that effect, so plans are scored on it.
 

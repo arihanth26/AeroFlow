@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 export type Flight = { id: string; o: string; d: string; s: number; b: number; p: number };
 export type Kpis = Record<string, number>;
-export type Solve = { now: number; flights: number; binaries: number; variables: number; constraints: number; seconds: number; objective: number; bound: number | null; gap: number; incumbent: boolean };
+export type Solve = { now: number; flights: number; binaries: number; variables: number; constraints: number; seconds: number; objective: number; bound: number | null; gap: number | null; solver_gap: number | null; incumbent: boolean };
 export type PolicyRun = {
   asked_dep: (number | null)[]; dep: (number | null)[]; asked_arr: (number | null)[]; arr: (number | null)[];
   cancelled: number[]; queue5: number[]; kpis: Kpis; solves: Solve[];

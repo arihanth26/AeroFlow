@@ -303,7 +303,7 @@ def summarise(rows) -> dict:
         if s:
             out[p]["solver"] = {"solves": len(s), "median_s": float(np.median([z["seconds"] for z in s])),
                                 "max_s": float(max(z["seconds"] for z in s)),
-                                "max_gap": max((z.get("gap", 0) for z in s), default=0),
+                                "max_solver_gap": max((z["solver_gap"] for z in s if z.get("solver_gap") is not None), default=None),
                                 "no_incumbent": sum(not z["incumbent"] for z in s)}
     return {"episodes": len(eps), "shared_replications": m, "policies": out}
 

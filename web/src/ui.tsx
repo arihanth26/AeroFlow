@@ -4,8 +4,8 @@ import { TERMS, type Term } from './glossary';
 import { InlineMath, type Eq } from './math';
 import { buttonFor, clampLabel, reduce } from './playback';
 
-/** A small "i" beside a term. Opens on hover, focus, click or touch. Closes on Escape or a click elsewhere. */
-export function Info({ k }: { k: Term }) {
+/** A small "i" beside a term. `text` replaces the glossary wording when it must quote current results. Opens on hover, focus, click or touch. Closes on Escape or a click elsewhere. */
+export function Info({ k, text: own }: { k: Term; text?: string }) {
   const [open, set] = useState(false), [pin, setPin] = useState(false), id = useId(), box = useRef<HTMLSpanElement>(null), tip = useRef<HTMLSpanElement>(null), [name, text, eq] = TERMS[k] as unknown as [string, string, Eq?];
   const [pos, setPos] = useState({ left: 0, top: 0 });
   useLayoutEffect(() => { if (!open) return; const place = () => { const b = box.current!.getBoundingClientRect(), t = tip.current!.getBoundingClientRect(), W = document.documentElement.clientWidth; setPos({ left: Math.max(8, Math.min(W - t.width - 8, b.left + b.width / 2 - t.width / 2)), top: b.top - t.height - 8 < 60 ? b.bottom + 8 : b.top - t.height - 8 }); };
@@ -14,7 +14,7 @@ export function Info({ k }: { k: Term }) {
     addEventListener('pointerdown', out); addEventListener('keydown', esc); return () => { removeEventListener('pointerdown', out); removeEventListener('keydown', esc); }; }, [open]);
   return <span className="info" ref={box} onPointerEnter={e => e.pointerType === 'mouse' && set(true)} onPointerLeave={e => e.pointerType === 'mouse' && !pin && set(false)}>
     <button type="button" aria-label={`What does “${name}” mean?`} aria-describedby={open ? id : undefined} aria-expanded={open} onFocus={e => e.currentTarget.matches(':focus-visible') && set(true)} onBlur={() => { set(false); setPin(false); }} onClick={e => { e.preventDefault(); e.stopPropagation(); setPin(!pin); set(!pin); }}><InfoIcon size={15} aria-hidden /></button>
-    {open && <span role="tooltip" id={id} ref={tip} className="infotip" style={pos}><b>{name}</b>{text}{eq && <span className="tipeq"><InlineMath x={eq} /></span>}</span>}</span>;
+    {open && <span role="tooltip" id={id} ref={tip} className="infotip" style={pos}><b>{name}</b>{own ?? text}{eq && <span className="tipeq"><InlineMath x={eq} /></span>}</span>}</span>;
 }
 
 /** One animation loop per player. The loop exists only while the state is "playing". */

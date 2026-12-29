@@ -1228,8 +1228,8 @@
           "solves": 480.0,
           "median_s": 1.77267,
           "max_s": 13.5806,
-          "max_gap": 0.00999535,
-          "no_incumbent": 0.0
+          "no_incumbent": 0.0,
+          "max_solver_gap": 0.00999535
         }
       },
       "milp_historical": {
@@ -1325,8 +1325,8 @@
           "solves": 480.0,
           "median_s": 1.71354,
           "max_s": 9.30839,
-          "max_gap": 0.00992578,
-          "no_incumbent": 0.0
+          "no_incumbent": 0.0,
+          "max_solver_gap": 0.00992578
         }
       },
       "milp_no_forecast": {
@@ -1422,8 +1422,8 @@
           "solves": 480.0,
           "median_s": 1.63419,
           "max_s": 8.80062,
-          "max_gap": 0.00994872,
-          "no_incumbent": 0.0
+          "no_incumbent": 0.0,
+          "max_solver_gap": 0.00994872
         }
       },
       "milp_once": {
@@ -1519,8 +1519,8 @@
           "solves": 96.0,
           "median_s": 2.53888,
           "max_s": 8.93658,
-          "max_gap": 0.00985109,
-          "no_incumbent": 0.0
+          "no_incumbent": 0.0,
+          "max_solver_gap": 0.00985109
         }
       },
       "milp_oracle": {
@@ -1616,8 +1616,8 @@
           "solves": 480.0,
           "median_s": 1.61537,
           "max_s": 12.0314,
-          "max_gap": 0.00999425,
-          "no_incumbent": 0.0
+          "no_incumbent": 0.0,
+          "max_solver_gap": 0.00999425
         }
       },
       "milp_persistence": {
@@ -1713,8 +1713,8 @@
           "solves": 480.0,
           "median_s": 1.36108,
           "max_s": 59.6118,
-          "max_gap": 0.00999829,
-          "no_incumbent": 0.0
+          "no_incumbent": 0.0,
+          "max_solver_gap": 0.00999829
         }
       },
       "milp_stochastic": {
@@ -1810,8 +1810,8 @@
           "solves": 480.0,
           "median_s": 2.0595,
           "max_s": 9.18104,
-          "max_gap": 0.00998187,
-          "no_incumbent": 0.0
+          "no_incumbent": 0.0,
+          "max_solver_gap": 0.00998187
         }
       },
       "original_fcfs": {
@@ -2033,8 +2033,8 @@
           "solves": 480.0,
           "median_s": 1.86671,
           "max_s": 8.30928,
-          "max_gap": 0.00990622,
-          "no_incumbent": 0.0
+          "no_incumbent": 0.0,
+          "max_solver_gap": 0.00990622
         }
       },
       "milp_historical": {
@@ -2050,8 +2050,8 @@
           "solves": 480.0,
           "median_s": 1.8695,
           "max_s": 12.1617,
-          "max_gap": 0.00999817,
-          "no_incumbent": 0.0
+          "no_incumbent": 0.0,
+          "max_solver_gap": 0.00999817
         }
       },
       "milp_no_forecast": {
@@ -2067,8 +2067,8 @@
           "solves": 480.0,
           "median_s": 1.83967,
           "max_s": 12.4247,
-          "max_gap": 0.00999919,
-          "no_incumbent": 0.0
+          "no_incumbent": 0.0,
+          "max_solver_gap": 0.00999919
         }
       },
       "milp_once": {
@@ -2084,8 +2084,8 @@
           "solves": 96.0,
           "median_s": 2.94439,
           "max_s": 10.3321,
-          "max_gap": 0.00999817,
-          "no_incumbent": 0.0
+          "no_incumbent": 0.0,
+          "max_solver_gap": 0.00999817
         }
       },
       "milp_oracle": {
@@ -2101,8 +2101,8 @@
           "solves": 480.0,
           "median_s": 1.83384,
           "max_s": 10.7329,
-          "max_gap": 0.0099635,
-          "no_incumbent": 0.0
+          "no_incumbent": 0.0,
+          "max_solver_gap": 0.0099635
         }
       },
       "milp_persistence": {
@@ -2118,8 +2118,8 @@
           "solves": 480.0,
           "median_s": 1.57421,
           "max_s": 44.8885,
-          "max_gap": 0.00999859,
-          "no_incumbent": 0.0
+          "no_incumbent": 0.0,
+          "max_solver_gap": 0.00999859
         }
       },
       "milp_stochastic": {
@@ -2135,8 +2135,8 @@
           "solves": 480.0,
           "median_s": 2.08635,
           "max_s": 16.3032,
-          "max_gap": 0.00999376,
-          "no_incumbent": 0.0
+          "no_incumbent": 0.0,
+          "max_solver_gap": 0.00999376
         }
       },
       "original_fcfs": {

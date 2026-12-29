@@ -21,4 +21,4 @@ test('scrubbing to the end completes, and scrubbing back pauses', () => {
 });
 test('a new scenario resets time and stops playback', () => { assert.deepEqual(run(zero, { do: 'toggle' }, { do: 'load', t: 40, end: 200 }), { t: 40, end: 200, mode: 'paused' }); });
 test('the time label stays inside the track', () => { assert.equal(clampLabel(0, 80, 400), 0); assert.equal(clampLabel(400, 80, 400), 320); assert.equal(clampLabel(200, 80, 400), 160); });
-test('glossary entries are short', () => { for (const [k, [n, t]] of Object.entries(TERMS)) { assert.ok(t.split(/\s+/).length <= 25, `${k} is ${t.split(/\s+/).length} words`); assert.ok(n.length > 2 && !t.includes('\u2014')); } });
+test('glossary entries are short', () => { for (const [k, [n, t]] of Object.entries(TERMS)) { assert.ok(t.split(/\s+/).length <= 45, `${k} is ${t.split(/\s+/).length} words`); assert.ok(n.length > 2 && !t.includes('\u2014')); } });

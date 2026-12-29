@@ -13,6 +13,11 @@ Subject   sum_t x[f,t] <= 1                                    (one slot or canc
 D(d) = d + d^2/480 minutes, mildly convex so long delays are not concentrated.
 c_q is 1.5 per queued minute: the pooled queue mixes departures (1) and airborne arrivals (2).
 The queue is recourse: x is chosen before the capacity scenario is known.
+
+The solver sees the objective without its constant, C sum_f w_f, the cost of cancelling everything.
+Its own relative gap therefore divides by a different number than the plan cost shown to people. Both
+are kept: "solver_gap" is what the solver reports and tests against its tolerance, and "gap" is
+|objective - bound| / |objective| with the constant included in both. The two can differ widely.
 """
 from __future__ import annotations
 
@@ -31,6 +36,30 @@ class Plan:
     slot: dict                   # flight -> departure slot
     cancel: list
     info: dict
+
+
+TERMINATION = {0: "reached_tolerance", 1: "limit_reached", 2: "infeasible", 3: "unbounded"}
+
+
+def finite(x):
+    """A finite float, or None when the solver has no value to give. Never zero by default."""
+    return None if x is None or not np.isfinite(x) else float(x)
+
+
+def relative_gap(objective, bound, tol=1e-6):
+    """Relative gap of a minimization from an objective and lower bound on the same scale.
+
+    None when either value is missing, when the bound lies above the objective by more than rounding, or
+    when the objective is zero and the bound is not, because the ratio is then undefined."""
+    objective, bound = finite(objective), finite(bound)
+    if objective is None or bound is None:
+        return None
+    diff, near = objective - bound, tol * max(1., abs(objective))
+    if diff < -near:
+        return None
+    if diff <= 0 or (abs(objective) <= tol and diff <= tol):
+        return 0.0
+    return None if abs(objective) <= tol else diff / abs(objective)
 
 
 def delay_cost(d, quad=1 / 480.0):
@@ -127,10 +156,11 @@ def solve(flights, first, sched, L_next, nxt, o, d, dur_slots, weight, cap, prob
     ub[:nx] = 1
     res = milp(c, integrality=np.r_[np.ones(nx), np.zeros(n - nx)], bounds=Bounds(0, ub),
                constraints=LinearConstraint(M, lo, hi), options={"time_limit": time_limit, "mip_rel_gap": gap})
-    info = {"status": int(res.status), "message": res.message, "variables": n, "binaries": nx, "constraints": row,
+    info = {"status": int(res.status), "termination": TERMINATION.get(int(res.status), "other"), "message": res.message,
+            "tolerance": gap, "variables": n, "binaries": nx, "constraints": row,
             "seconds": time.time() - t0, "nonzeros": int(M.nnz)}
     if res.x is None:
-        return Plan({}, [], info | {"incumbent": False})
+        return Plan({}, [], info | {"incumbent": False, "gap": None, "solver_gap": None})
     slot, can = {}, []
     for f in flights:
         b, ts = pos[f]
@@ -139,9 +169,10 @@ def solve(flights, first, sched, L_next, nxt, o, d, dur_slots, weight, cap, prob
             slot[f] = int(ts[v.argmax()])
         else:
             can.append(f)
-    bound = getattr(res, "mip_dual_bound", None)
-    info |= {"incumbent": True, "objective": float(res.fun + const), "gap": float(res.mip_gap or 0),
-             "bound": None if bound is None else float(bound + const),
+    bound = finite(getattr(res, "mip_dual_bound", None))
+    objective, bound = float(res.fun + const), None if bound is None else bound + const
+    info |= {"incumbent": True, "objective": objective, "bound": bound, "gap": relative_gap(objective, bound),
+             "solver_gap": finite(getattr(res, "mip_gap", None)),
              "queue_cost": float(queue_cost * (np.repeat(prob, A * T) * res.x[nx:nx + nq]).sum())}
     if capped:
         info["budget_violation"] = float(res.x[n - 1])

@@ -67,7 +67,7 @@ def one(inst, name, s, preds, errors, nominal, c, seed, e, out, n_reps):
         solves += getattr(ctl, "solves", [])
     write_json(Path(out) / f"{e['id']}__{name}.json", {
         "episode": e, "policy": name, "spec": s, "reps": reps, "seconds": time.time() - t0,
-        "solves": [{k: z.get(k) for k in ("seconds", "gap", "incumbent", "binaries", "budget_violation")} for z in solves]})
+        "solves": [{k: z.get(k) for k in ("seconds", "gap", "solver_gap", "termination", "incumbent", "binaries", "budget_violation")} for z in solves]})
 
 
 def neighbours(inst, k):
@@ -172,7 +172,7 @@ def digest(rows, base="af") -> dict:
         s = [z for e in eps for z in by[e, p]["solves"]]
         if s:
             d["solver"] = {"solves": len(s), "median_s": float(np.median([z["seconds"] for z in s])),
-                           "max_s": float(max(z["seconds"] for z in s)), "max_gap": float(max((z["gap"] or 0) for z in s)),
+                           "max_s": float(max(z["seconds"] for z in s)), "max_solver_gap": max((z["solver_gap"] for z in s if z.get("solver_gap") is not None), default=None),
                            "no_incumbent": sum(not z["incumbent"] for z in s),
                            "budget_violations": sum((z["budget_violation"] or 0) > 1e-6 for z in s)}
         out[p] = d
@@ -339,7 +339,7 @@ def scale_one(inst, forecast, now, k, T, method, limit, e):
     p, kw = got["p"], {"quad": 0., "queue_cost": 1.5 * 15}
     if method == "full":
         r = recovery.solve(**p, time_limit=limit, **kw)
-        z = {"seconds": r.info["seconds"], "found": r.info["incumbent"], "gap": r.info.get("gap"), "variables": r.info["variables"],
+        z = {"seconds": r.info["seconds"], "found": r.info["incumbent"], "gap": r.info["gap"], "solver_gap": r.info["solver_gap"], "variables": r.info["variables"],
              "binaries": r.info["binaries"], "constraints": r.info["constraints"], "cancel": len(r.cancel),
              "objective": decompose.evaluate(r.slot, p, **kw) if r.info["incumbent"] else None}
     else:
@@ -381,7 +381,7 @@ def p2_scale(run):
             table_.append({"airports": k, "slots": T, "flights": float(np.mean([r["flights"] for r in f])),
                            "binaries": float(np.mean([r["binaries"] for r in f])), "constraints": float(np.mean([r["constraints"] for r in f])),
                            "full_s": float(np.mean([r["seconds"] for r in f])), "full_found": float(np.mean([r["found"] for r in f])),
-                           "full_gap_max": float(max((r["gap"] or 0) for r in f)), "full_gb": float(max(r["peak_gb"] for r in f)),
+                           "full_solver_gap_max": max((r["solver_gap"] for r in f if r.get("solver_gap") is not None), default=None), "full_gb": float(max(r["peak_gb"] for r in f)),
                            "split_s": float(np.mean([r["seconds"] for r in b.values()])), "split_gb": float(max(r["peak_gb"] for r in b.values())),
                            "split_cost_pct": float(np.mean([100 * (b[i]["objective"] / a[i]["objective"] - 1) for i in both])) if both else None})
     run.report("p2_scale", {"episodes": len({r["episode"] for r in rows}), "time_limit_s": c["scale_limit_s"], "table": table_})
